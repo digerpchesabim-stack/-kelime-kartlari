@@ -1,6 +1,6 @@
 // Kelime Kartları otomatik test seti — kullanım: python3 src/build.py && node tests/run.js
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
-const ROOT=path.join(__dirname,'..','docs');const PORT=8800+Math.floor(Math.random()*100);
+const NESTED=path.basename(__dirname)==='tests';const ROOT=NESTED?path.join(__dirname,'..','docs'):__dirname;const BUILD=NESTED?path.join(__dirname,'..','src','build.py'):path.join(__dirname,'build.py');const SHOTS=require('os').tmpdir();const PORT=8800+Math.floor(Math.random()*100);
 const MT={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
 const MISS=new Set();
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0].split('#')[0]);if(u==='/')u='/index.html';if(MISS.has(u)){r.statusCode=404;return r.end('nf')}const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)){r.statusCode=404;return r.end('nf')}r.setHeader('content-type',MT[path.extname(f)]||'text/plain');r.end(fs.readFileSync(f))}).listen(PORT);
@@ -43,7 +43,7 @@ T.offline=async b=>{const {ctx,p}=await fresh(b);await p.waitForTimeout(1200);aw
  ok('7 dış istekler önbelleğe yazılmıyor',ext.ext===0,ext);
  await ctx.setOffline(true);await p.reload();await p.waitForTimeout(400);ok('7 çevrimdışı açılış',await p.evaluate(()=>WORDS.length===1288||WORDS.length>1288));await ctx.setOffline(false);await ctx.close()};
 T.swbuild=async()=>{const {execFileSync}=require('child_process'),crypto=require('crypto');const SW=path.join(ROOT,'sw.js'),RE=/const C='(kelime-[^']*)';/;
- const build=()=>execFileSync('python3',[path.join(__dirname,'..','src','build.py')],{encoding:'utf8'});const ver=()=>(fs.readFileSync(SW,'utf8').match(RE)||[])[1];
+ const build=()=>execFileSync('python3',[BUILD],{encoding:'utf8'});const ver=()=>(fs.readFileSync(SW,'utf8').match(RE)||[])[1];
  const orig=fs.readFileSync(SW,'utf8');fs.writeFileSync(SW,orig.replace(RE,"const C='kelime-eski';"));
  const out=build();const v1=ver();const h=crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,'index.html'))).update(Buffer.concat([Buffer.from([0]),fs.readFileSync(path.join(ROOT,'manifest.json'))])).digest('hex').slice(0,10);
  ok('30 build.py sw.js sürümünü içerik hash\'iyle günceller',v1==='kelime-'+h,{v1,h});ok('30 build çıktı satırı korunur',/hazir: \d+ \/ \d+ \| cumle-eslesmeyen: \[\] \| CHECK: \[\]/.test(out));
@@ -81,7 +81,7 @@ T.quick=async b=>{const {ctx,p}=await fresh(b);const E=(f,a)=>p.evaluate(f,a),W=
  await E(()=>{document.getElementById('upd').remove();go('settings')});await W(60);await p.selectOption('#fsz','1.3');await W(80);
  ok('13 yazı boyutu uygulanır',await E(()=>document.querySelector('#app').style.zoom==='1.3'));
  await E(()=>go('home'));await W(80);ok('13 büyük yazıda yatay taşma yok',await E(()=>document.documentElement.scrollWidth<=window.innerWidth+1),await E(()=>[document.documentElement.scrollWidth,window.innerWidth]));
- await p.screenshot({path:path.join(__dirname,'..','..','shot_b_home13.png')});
+ await p.screenshot({path:path.join(SHOTS,'shot_b_home13.png')});
  await E(()=>{S.settings.fs=1;applyFs()});
  ok('B hata yok',p.errs.length===0,p.errs);await ctx.close()};
 // ---------- C: seviye eleme ----------
@@ -146,7 +146,7 @@ T.teacher=async b=>{let {ctx,p}=await fresh(b,'Öğretmen');const E=(f,a)=>p.eva
  await p.click('[data-act=goreport]');await p.waitForTimeout(100);const rp=await p.evaluate(()=>document.body.innerText);
  ok('24 rapor açılır',/RAPORU|raporu/.test(rp)&&/Öğrenilen kelime\n?\s*10/.test(rp),rp.slice(0,200));ok('24 zorlanılan kelimeler tablosu',/1 yanlış/.test(rp));
  await p.emulateMedia({media:'print'});ok('24 yazdırmada menü ve düğmeler gizli',await p.evaluate(()=>getComputedStyle(document.querySelector('nav')).display==='none'&&getComputedStyle(document.querySelector('.no-print')).display==='none'));await p.emulateMedia({media:'screen'});
- await p.screenshot({path:path.join(__dirname,'..','..','shot_e_report.png'),fullPage:true});
+ await p.screenshot({path:path.join(SHOTS,'shot_e_report.png'),fullPage:true});
  // basit mod
  await p.evaluate(()=>go('settings'));await p.waitForTimeout(60);await p.selectOption('#smp','1');await p.evaluate(()=>go('smenu'));await p.waitForTimeout(60);
  ok('25 basit modda Yazarak/Eşleştirme/Eleme gizli',await p.evaluate(()=>!document.querySelector('[data-m=type]')&&!document.querySelector('[data-m=match]')&&!document.querySelector('[data-act=sortgo]')));

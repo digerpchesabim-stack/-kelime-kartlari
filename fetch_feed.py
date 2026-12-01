@@ -5,7 +5,8 @@ import json, re, random, hashlib, datetime, os, sys, time, html, tempfile, urlli
 from bs4 import BeautifulSoup
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'docs', 'feed.json')
+# src/ icindeyse docs/feed.json, kok dizindeyse feed.json yazar
+OUT = os.path.join(HERE, '..', 'docs', 'feed.json') if os.path.basename(HERE) == 'src' else os.path.join(HERE, 'feed.json')
 UA = {'User-Agent': 'KelimeKartlari-feed/1.0 (educational app; github.com/digerpchesabim-stack/-kelime-kartlari)'}
 CL = {'gundem': 'Gündem', 'siyaset': 'Siyaset', 'ekonomi': 'Ekonomi', 'bilim': 'Bilim', 'teknoloji': 'Teknoloji', 'sanat': 'Sanat',
       'gezi': 'Gezi', 'spor': 'Spor', 'saglik': 'Sağlık', 'doga': 'Doğa', 'tarih': 'Tarih'}

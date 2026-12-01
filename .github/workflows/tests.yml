@@ -1,0 +1,41 @@
+name: Tests
+
+on:
+  push:
+    paths:
+      - 'template.html'
+      - 'build.py'
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.json'
+      - 'run.js'
+      - 'words.csv'
+      - 'red_batch*.json'
+      - 'texts_*.json'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Playwright kur
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Yüklenen index.html ve sw.js kaynakla aynı mı?
+        run: |
+          cp index.html /tmp/uploaded.html
+          cp sw.js /tmp/uploaded-sw.js
+          python3 build.py
+          cmp -s index.html /tmp/uploaded.html || echo "::warning::index.html, template.html ile aynı değil. İkisini birlikte yükle."
+          cmp -s sw.js /tmp/uploaded-sw.js || echo "::warning::sw.js önbellek sürümü güncel değil. build.py sonrası sw.js'i de yükle."
+      - name: Testleri çalıştır
+        run: node run.js

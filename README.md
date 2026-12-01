@@ -48,3 +48,10 @@ Adres: `https://KULLANICI_ADI.github.io/REPO_ADI/`
 - `.github/workflows/tests.yml` her yüklemede testleri çalıştırır; ayrıca `docs/index.html` ile `src/template.html` uyumsuzsa uyarır.
 - QR kütüphanesi (qrcodejs 1.0.0) çalışma anında cdnjs'ten yüklenir; internet yoksa yalnızca link gösterilir.
 - **İçerik:** 1288 kırmızı kelimenin tamamı kartlı (`red_batch12`–`red_batch17` eklendi); eksik 370 ipucu tamamlandı, her kartta ipucu var.
+
+## Depo yapısı (düz)
+Tüm dosyalar kök dizinde; GitHub Pages kökten yayınlar.
+- Derleme: `python3 build.py` → `index.html` + `sw.js` (önbellek sürümü otomatik).
+- Testler: `node run.js` (Playwright gerekir).
+- Metin akışı: `.github/workflows/update-texts.yml` 6 saatte bir `fetch_feed.py` ile `feed.json`'u günceller.
+- `build.py`, `fetch_feed.py` ve `run.js` eski `src/` + `docs/` + `tests/` yapısında da çalışır.

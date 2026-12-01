@@ -5,7 +5,10 @@ src/words.csv + src/data/red_batch*.json + src/template.html  ->  docs/index.htm
 import csv, json, re, glob, os, sys, tempfile, hashlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'docs')
+# Iki depo yapisi desteklenir: src/ + docs/ (klasorlu) ya da hepsi kok dizinde (duz)
+FLAT = os.path.basename(HERE) != 'src'
+ROOTDIR = HERE if FLAT else os.path.join(HERE, '..')
+OUT = ROOTDIR if FLAT else os.path.join(HERE, '..', 'docs')
 CATS = {'gundem', 'siyaset', 'ekonomi', 'bilim', 'teknoloji', 'sanat', 'gezi', 'spor', 'saglik', 'doga', 'tarih', 'gunluk'}
 
 
@@ -18,7 +21,7 @@ def fail(msg):
 
 
 def rel(p):
-    return os.path.relpath(p, os.path.join(HERE, '..'))
+    return os.path.relpath(p, ROOTDIR)
 
 
 def read_text(p):
@@ -50,6 +53,8 @@ def read_csv(p):
 
 def files(pattern):
     # Deterministik: yalnizca dosya adina gore sirala (platformdan bagimsiz)
+    if FLAT:
+        pattern = {'data/red_batch*.json': 'red_batch*.json', 'data/texts/*.json': 'texts_*.json'}.get(pattern, pattern)
     return sorted(glob.glob(os.path.join(HERE, *pattern.split('/'))), key=lambda p: os.path.basename(p))
 
 
@@ -164,8 +169,8 @@ def main():
             fail(f'template.html icinde {ph} yok')
     out = t.replace('/*WORDS_JSON*/', embed(words)).replace('/*TEXTS_JSON*/', embed(texts))
     write_atomic(os.path.join(OUT, 'index.html'), out)
-    print('docs/index.html yazildi')
-    print('docs/sw.js onbellek:', bump_sw(out))
+    print(rel(os.path.join(OUT, 'index.html')), 'yazildi')
+    print(rel(os.path.join(OUT, 'sw.js')), 'onbellek:', bump_sw(out))
 
 
 if __name__ == '__main__':
