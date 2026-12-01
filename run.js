@@ -291,5 +291,36 @@ T.bkrestore=async b=>{const ctx=await b.newContext({viewport:{width:390,height:8
  await p.setInputFiles('#file',{name:'yedek.json',mimeType:'application/json',buffer:Buffer.from(bk)});await p.waitForTimeout(300);
  ok('E dosyadan geri yükleme yedek tarihini kaydeder, kart çıkmaz',await p.evaluate(()=>!!BK.get().last&&view==='home'&&!document.querySelector('[data-act=bkdl]')));
  ok('E hata yok',p.errs.length===0,p.errs);await ctx.close()};
+// ---------- v2.4: geniş ekran düzeni, yan panel, kısayollar, hover ----------
+T.wide=async b=>{
+ {const {ctx,p}=await fresh(b,'W',{viewport:{width:1280,height:800}});const E=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms);
+  await E(()=>{S.sortOff=1;go('home')});await W(150);
+  const L=await E(()=>{const n=document.querySelector('nav').getBoundingClientRect(),c=[...document.querySelectorAll('.hcol')].map(e=>e.getBoundingClientRect());return{nav:[n.width,n.height],cols:c.map(r=>[Math.round(r.left),Math.round(r.top),Math.round(r.width)]),sw:document.documentElement.scrollWidth}});
+  ok('B1 geniş ekranda menü solda dikey',L.nav[0]<=110&&L.nav[1]>=790,L.nav);ok('B2 ana sayfa iki sütun',L.cols.length===2&&L.cols[1][0]>L.cols[0][0]+200&&Math.abs(L.cols[0][1]-L.cols[1][1])<4,L.cols);ok('B yatay taşma yok',L.sw<=1280,L.sw);
+  await E(()=>{curText=allTexts()[0].id;go('text')});await W(120);await E(()=>document.querySelector('.tk').click());await W(150);
+  const P1=await E(()=>{const s=document.querySelector('#sheet .sheet').getBoundingClientRect(),art=document.querySelector('.tk').closest('.card,.txt,article,div').getBoundingClientRect(),bg=document.querySelector('#sheet .sbg');return{right:Math.round(s.right),left:Math.round(s.left),top:Math.round(s.top),textRight:Math.round(art.right),bg:bg?getComputedStyle(bg).display:'yok',sel:document.querySelectorAll('.tk.sel').length}});
+  ok('B3 kelime kartı sağda sabit panel, karartma yok',P1.right>=1250&&P1.top<=30&&P1.bg==='none',P1);ok('B3 metin paneli altında kalmıyor',P1.textRight<=P1.left,P1);ok('B3 seçili kelime vurgulu',P1.sel===1,P1);
+  await p.click('[data-act=txtr]');await W(150);ok('B3 panel açıkken ekran yenilense de vurgu kalır',await E(()=>document.querySelectorAll('.tk.sel').length===1&&!!document.querySelector('#sheet .sheet')));
+  await E(()=>[...document.querySelectorAll('.tk')][3].click());await W(100);ok('B3 başka kelimeye geçince vurgu ona taşınır',await E(()=>{const s=document.querySelectorAll('.tk.sel');return s.length===1&&s[0]===[...document.querySelectorAll('.tk')][3]}));
+  await p.click('#sheet .sheet [data-act=shclose]');await W(80);ok('B3 kapat düğmesi paneli ve vurguyu temizler',await E(()=>!document.querySelector('#sheet .sheet')&&!document.querySelector('.tk.sel')&&!document.body.classList.contains('side-open')));
+  await E(()=>document.querySelector('.tk').click());await W(80);await p.keyboard.press('Escape');await W(80);ok('B4 Esc paneli ve vurguyu temizler',await E(()=>!document.querySelector('#sheet .sheet')&&!document.querySelector('.tk.sel')&&!document.querySelector('#sheet').classList.contains('side')));
+  await E(()=>{startSession('flash');go('study')});await W(100);await p.keyboard.press(' ');await W(80);ok('B4 Space kartı çevirir',await E(()=>session.flip===true));
+  const id1=await E(()=>session.queue[0]);await p.keyboard.press('2');await W(450);ok('B4 2 = Bildim',await E(id=>P(id).ok>=1,id1));
+  await p.keyboard.press(' ');await W(80);const id2=await E(()=>session.queue[0]);await p.keyboard.press('1');await W(450);ok('B4 1 = Bilemedim',await E(id=>P(id).bad>=1,id2));
+  await E(()=>{startSession('type');go('study')});await W(80);await p.focus('#ti');await p.keyboard.press('2');await W(80);ok('B4 yazı alanındayken kısayol çalışmaz',await E(()=>document.querySelector('#ti').value==='2'&&!session.answered));
+  await E(()=>{session=null;sortStart()});await W(100);const sid=await E(()=>sortSt.q[0]);await p.keyboard.press('ArrowRight');await W(300);ok('B4 → eleme ekranında Biliyorum',await E(id=>P(id).status==='learned'&&sortSt.i===1,sid));
+  await p.keyboard.press('ArrowLeft');await W(300);ok('B4 ← eleme ekranında Bilmiyorum',await E(()=>sortSt.i===2&&sortSt.n.u===1));
+  await E(()=>{sortSt=null;window.SpeechSynthesisUtterance=function(t){this.text=t};speechSynthesis.speak=u=>setTimeout(()=>u.onstart&&u.onstart(),5);speechSynthesis.cancel=()=>{};curText=allTexts()[0].id;go('text')});await W(100);await p.click('[data-act=txlisten]');await W(150);
+  ok('B oynatıcı şeridi geniş ekranda altta, menünün sağında',await E(()=>{const r=document.querySelector('#player .pb').getBoundingClientRect();return r.left>=96&&innerHeight-r.bottom>=18&&innerHeight-r.bottom<=40}));
+  ok('B5 hover kuralları yalnızca (hover:hover) ve 820 px üstünde',await E(()=>{let hov=0,bad=0;for(const sh of document.styleSheets){for(const r of sh.cssRules){if(r.media&&/hover/.test(r.conditionText||'')){hov++;if(!/min-width:\s*821px/.test(r.conditionText))bad++}else if(r.selectorText&&/:hover/.test(r.selectorText))bad++}}return hov===1&&bad===0}));
+  ok('B hata yok',p.errs.length===0,p.errs);await ctx.close()}
+ {const {ctx,p}=await fresh(b,'M');const E=(f,a)=>p.evaluate(f,a);
+  await E(()=>{S.sortOff=1;go('home')});await p.waitForTimeout(100);
+  ok('B telefonda menü altta, ana sayfa tek sütun',await E(()=>{const n=document.querySelector('nav').getBoundingClientRect(),c=[...document.querySelectorAll('.hcol')].map(e=>e.getBoundingClientRect());return n.top>700&&c[1].top>c[0].bottom-1&&Math.abs(c[0].left-c[1].left)<2}));
+  await E(()=>{startSession('flash');go('study')});await p.waitForTimeout(80);await p.keyboard.press(' ');await p.waitForTimeout(80);ok('B telefonda kısayollar kapalı',await E(()=>!session.flip));
+  await E(()=>{session=null;curText=allTexts()[0].id;go('text')});await p.waitForTimeout(80);await E(()=>document.querySelector('.tk').click());await p.waitForTimeout(100);
+  ok('B telefonda kelime kartı alttan açılır (karartma var)',await E(()=>{const s=document.querySelector('#sheet .sheet').getBoundingClientRect();return s.bottom>=innerHeight-1&&getComputedStyle(document.querySelector('#sheet .sbg')).display!=='none'}));
+  ok('B hata yok (telefon)',p.errs.length===0,p.errs);await ctx.close()}
+};
 (async()=>{const only=process.argv[2];const b=await chromium.launch();for(const k of Object.keys(T)){if(only&&!only.split(',').includes(k))continue;console.log('▶',k);try{await T[k](b)}catch(e){fail++;fails.push(k+': '+e.message.split('\n')[0]);console.log('  ✗ HATA',e.message.split('\n')[0])}}
  await b.close();srv.close();console.log(`\n${pass} geçti, ${fail} kaldı`);if(fail){console.log('Kalanlar:',fails.join(' | '));process.exit(1)}})();
