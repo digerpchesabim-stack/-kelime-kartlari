@@ -398,5 +398,16 @@ T.icon=async b=>{const {ctx,p}=await fresh(b,'I');const E=(f,a)=>p.evaluate(f,a)
  const tc=await E(()=>[...document.querySelectorAll('meta[name=theme-color]')].map(x=>x.content).join(' '));
  ok('I5 tema rengi meta açık/koyu',tc==='#ece8df #13161c',tc);
  ok('I hata yok',p.errs.length===0,p.errs);await ctx.close()};
+T.splash=async b=>{const {ctx,p}=await fresh(b,'S');const E=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms);
+ await p.reload();const s0=await E(()=>{const s=document.getElementById('splash-screen');if(!s)return null;const c=getComputedStyle(s);return{pos:c.position,z:c.zIndex,pe:c.pointerEvents,op:c.opacity,ver:document.getElementById('sp-ver').textContent,name:s.querySelector('.sp-name').textContent,k:getComputedStyle(s.querySelector('.sp-name b')).color,tag:s.querySelector('.sp-tag').textContent,bar:s.querySelector('.sp-bar').getBoundingClientRect().width,logo:s.querySelector('.sp-logo').getBoundingClientRect().width,t:performance.now()}});
+ ok('SP1 açılışta tam ekran katman görünür',s0&&s0.pos==='fixed'&&s0.z==='9999'&&s0.op==='1',s0);
+ ok('SP2 Klime başlığı, mercan K, slogan',s0&&s0.name==='Klime'&&s0.k==='rgb(214, 104, 83)'&&s0.tag==='Sakin tekrar, kalıcı hafıza',s0);
+ ok('SP3 logo 88px, çubuk 180px',s0&&s0.logo===88&&s0.bar===180,s0);
+ ok('SP4 sürüm etiketi APP_VER ile aynı',s0&&s0.ver===await E(()=>'v'+APP_VER),s0&&s0.ver);
+ ok('SP5 tıklamayı engellemez',s0&&s0.pe==='none');
+ await W(1700);ok('SP6 ~1.2 sn sonra kaybolur ve DOM\'dan çıkar',await E(()=>!document.getElementById('splash-screen')));
+ const m=await E(()=>fetch('manifest.json').then(r=>r.json()));ok('SP7 manifest adı Klime',m.name==='Klime — Kelime Kartları'&&m.short_name==='Klime',m.name);
+ ok('SP8 sayfa başlığı',await E(()=>document.title)==='Klime — Kelime Kartları');
+ ok('SP hata yok',p.errs.length===0,p.errs);await ctx.close()};
 (async()=>{const only=process.argv[2];const b=await chromium.launch();for(const k of Object.keys(T)){if(only&&!only.split(',').includes(k))continue;console.log('▶',k);try{await T[k](b)}catch(e){fail++;fails.push(k+': '+e.message.split('\n')[0]);console.log('  ✗ HATA',e.message.split('\n')[0])}}
  await b.close();srv.close();console.log(`\n${pass} geçti, ${fail} kaldı`);if(fail){console.log('Kalanlar:',fails.join(' | '));process.exit(1)}})();

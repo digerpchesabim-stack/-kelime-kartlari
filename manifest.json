@@ -1,7 +1,7 @@
 {
  "id": "./",
- "name": "Kelime Kartları",
- "short_name": "Kelimeler",
+ "name": "Klime — Kelime Kartları",
+ "short_name": "Klime",
  "description": "İngilizce kelime kartları ve tekrar",
  "start_url": "./",
  "scope": "./",
