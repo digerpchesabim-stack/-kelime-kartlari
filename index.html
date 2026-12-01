@@ -80,7 +80,7 @@ body.has-player main{padding-bottom:180px}
  #root{max-width:760px;padding:0 24px}body[data-view=home] #root{max-width:1040px}main{padding:36px 8px 48px}
  .hcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
  .sheet,#player{left:96px!important}#player{bottom:24px!important}
- body.side-open #root{margin-left:0;margin-right:calc(clamp(300px,32vw,400px) + 24px)}
+ body.side-open #root{margin-left:0;margin-right:calc(clamp(300px,32vw,400px) * var(--z,1) + 24px)}
  #sheet.side .sbg{display:none}
  #sheet.side .sheet{left:auto!important;right:24px;top:24px;bottom:24px;width:clamp(300px,32vw,400px);max-width:none;margin:0;max-height:none;overflow:auto;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.18);padding-bottom:20px}
 }
@@ -207,7 +207,7 @@ function grade(id,ok,hardMode){const p=PW(id),w=byId[id];p.seen++;bumpDay();
 let view='home',detailFrom='list',session=null,detailId=null,filter='',navTab='home';
 const app=()=>$('#app');
 function go(v,extra){view=v;window._spk=0;try{speechSynthesis.cancel()}catch(e){}if(typeof RD!=='undefined'&&RD.sents.length){RD.sents=[];RD.paused=false;RD.cur=null}if(['home','list','hard','settings','texts'].includes(v))navTab=v;if(['text','cats','twords'].includes(v))navTab='texts';if(['smenu','badges','profiles','welcome'].includes(v))navTab='home';if(v==='lst')navTab='hard';if(v==='texts')setTimeout(()=>refreshOnline(false),60);Object.assign(window,extra||{});render();window.scrollTo(0,0)}
-function applyFs(){const f=(S&&S.settings&&(S.settings.fs||(S.settings.simple?1.15:0)))||1,z=f===1?'':String(f);['#app','#sheet'].forEach(s=>{const e=document.querySelector(s);if(e)e.style.zoom=z})}
+function applyFs(){const f=(S&&S.settings&&(S.settings.fs||(S.settings.simple?1.15:0)))||1,z=f===1?'':String(f);['#app','#sheet'].forEach(s=>{const e=document.querySelector(s);if(e)e.style.zoom=z});document.body.style.setProperty('--z',String(f))}
 function render(){applyFs();document.body.dataset.view=view;queueMicrotask(markSel);if((view!=='text'&&window._spk)||(rdOn()&&(view!=='text'||RD.tid!==curText)))stopSpeak();queueMicrotask(paintPlayer);const nv=document.querySelector('nav');if(nv)nv.style.display=view==='welcome'?'none':'';document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.nav===navTab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  ({home:vHome,list:vList,hard:vHard,settings:vSettings,detail:vDetail,study:vStudy,end:vEnd,texts:vTexts,text:vText,smenu:vSMenu,badges:vBadges,welcome:vWelcome,profiles:vProfiles,cats:vCats,twords:vTWords,lst:vLst,sort:vSort,report:vReport,share:vShare})[view]();}
 function bar(pct){return `<div class="bar"><i style="width:${pct}%"></i></div>`}
@@ -630,7 +630,7 @@ addEventListener('keydown',e=>{if(!WIDE.matches||e.ctrlKey||e.metaKey||e.altKey|
  const q=s=>document.querySelector(s),hit=s=>{const b=q(s);if(b&&!b.disabled){e.preventDefault();b.click();return true}return false};
  if(e.key==='Escape'){if($('#sheet').innerHTML){e.preventDefault();closeSheet();if(view==='twords')render()}return}
  if($('#sheet').innerHTML)return;
- if(view==='study'){if(e.key===' '&&!e.repeat){if(hit('[data-act=flip]'))return}if(e.repeat)return;if(e.key==='1')return void hit('[data-act=ans][data-v="0"]');if(e.key==='2')return void hit('[data-act=ans][data-v="1"]');return}
+ if(view==='study'){if(e.key===' '){if(a&&a!==document.body&&a.closest('button,a,[tabindex]'))return;if(!e.repeat&&hit('[data-act=flip]'))return}if(e.repeat)return;if(e.key==='1')return void hit('[data-act=ans][data-v="0"]');if(e.key==='2')return void hit('[data-act=ans][data-v="1"]');return}
  if(view==='sort'&&!e.repeat){if(e.key==='ArrowLeft')return void hit('[data-act=sortu]');if(e.key==='ArrowRight')return void hit('[data-act=sortk]')}});
 /* ===== sesli okuyucu: cümle kuyruğu, duraklat/devam, oynatıcı şeridi ===== */
 const RD={sents:[],k:0,paused:false,tid:null,cur:null};
@@ -658,7 +658,7 @@ function paintPlayer(){let el=document.getElementById('player');const on=view===
  q('[data-act=txrate]').textContent=RLBL();rdMark()}
 function closeSheet(){sheetSt=null;const e=$('#sheet');if(e)e.innerHTML='';markSel()}
 /* metin ekranında açık kelime kartı: geniş ekranda sağda sabit panel; seçili kelime panel açıkken vurgulu kalır */
-function markSel(){const on=!!(sheetSt&&view==='text'&&$('#sheet .sheet'));document.body.classList.toggle('side-open',on);const sh=$('#sheet');if(sh)sh.classList.toggle('side',on);
+function markSel(){if(sheetSt&&view!=='text'){sheetSt=null;const x=$('#sheet');if(x)x.innerHTML=''}const on=!!(sheetSt&&view==='text'&&$('#sheet .sheet'));document.body.classList.toggle('side-open',on);const sh=$('#sheet');if(sh)sh.classList.toggle('side',on);
  document.querySelectorAll('.tk.sel').forEach(x=>x.classList.remove('sel'));if(on){const e=document.querySelector(`.tk[data-p="${sheetSt.p}"][data-o="${sheetSt.o}"]`);if(e)e.classList.add('sel')}}
 /* çok uzun paragrafı cümle sınırından ~700 karakterlik parçalara böler (dev tek paragraf yerleşimi dondurmasın) */
 function splitPara(p){if(p.length<=900)return[p];const out=[];let cur='';for(const x of p.split(/(?<=[.!?]["”’)]?)\s+/)){if(cur&&cur.length+x.length>700){out.push(cur);cur=x}else cur=cur?cur+' '+x:x}if(cur)out.push(cur);return out.flatMap(c=>c.length<=2000?[c]:c.match(/[\s\S]{1,1500}(?:\s|$)|[\s\S]{1,1500}/g).map(y=>y.trim()).filter(Boolean))}

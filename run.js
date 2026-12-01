@@ -322,5 +322,16 @@ T.wide=async b=>{
   ok('B telefonda kelime kartı alttan açılır (karartma var)',await E(()=>{const s=document.querySelector('#sheet .sheet').getBoundingClientRect();return s.bottom>=innerHeight-1&&getComputedStyle(document.querySelector('#sheet .sbg')).display!=='none'}));
   ok('B hata yok (telefon)',p.errs.length===0,p.errs);await ctx.close()}
 };
+T.widefix=async b=>{const {ctx,p}=await fresh(b,'X',{viewport:{width:1000,height:800}});const E=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms);
+ await E(()=>{curText=allTexts()[0].id;go('text')});await W(100);await E(()=>document.querySelector('.tk').click());await W(100);
+ await p.click('[data-act=twl][data-k=all]');await W(150);ok('F1 panel açıkken ekran değişince kart kapanır',await E(()=>view==='twords'&&!sheetSt&&!document.querySelector('#sheet .sheet')&&!document.body.classList.contains('side-open')));
+ await E(()=>{curText=allTexts()[0].id;go('text')});await W(100);await E(()=>document.querySelector('.tk').click());await W(100);await p.click('[data-act=txdone]');await W(200);
+ ok('F1 Okudum → sınavda kart kapalı, kısayollar çalışır',await E(()=>view==='study'&&!document.querySelector('#sheet').innerHTML));await p.keyboard.press(' ');await W(80);ok('F1 sınavda Space çalışır',await E(()=>session.flip===true||session.m!=='flash'));
+ await E(()=>{startSession('flash');go('study');document.querySelector('[data-act=flip]').click()});await W(80);const id=await E(()=>session.queue[0]);
+ await p.focus('[data-act=ans][data-v="1"]');await p.keyboard.press(' ');await W(450);ok('F2 odak Bildim düğmesindeyken Space ona basar, kart geri dönmez',await E(id=>P(id).ok===1,id));
+ await E(()=>{S.settings.fs=1.3;applyFs();curText=allTexts()[0].id;go('text')});await W(100);await E(()=>document.querySelector('.tk').click());await W(150);
+ const g=await E(()=>{const s=document.querySelector('#sheet .sheet').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return{panelLeft:Math.round(s.left),textRight:Math.round(m.right)}});
+ ok('F3 büyük yazıda panel metnin üstüne binmez',g.textRight<=g.panelLeft,g);
+ ok('F hata yok',p.errs.length===0,p.errs);await ctx.close()};
 (async()=>{const only=process.argv[2];const b=await chromium.launch();for(const k of Object.keys(T)){if(only&&!only.split(',').includes(k))continue;console.log('▶',k);try{await T[k](b)}catch(e){fail++;fails.push(k+': '+e.message.split('\n')[0]);console.log('  ✗ HATA',e.message.split('\n')[0])}}
  await b.close();srv.close();console.log(`\n${pass} geçti, ${fail} kaldı`);if(fail){console.log('Kalanlar:',fails.join(' | '));process.exit(1)}})();
