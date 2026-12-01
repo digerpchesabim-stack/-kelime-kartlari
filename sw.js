@@ -1,4 +1,4 @@
-const C='kelime-0fcdc21fa5';
+const C='kelime-df37c1411c';
 const REQ=['./index.html'];
 const OPT=['./manifest.json','./icon.svg','./icon-large.svg','./icon-192.png','./icon-512.png'];
 const keyOf=u=>{const p=u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname;return u.origin+p};
@@ -10,5 +10,6 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.heade
  const nav=r.mode==='navigate';const key=nav?u.origin+new URL('./index.html',self.registration.scope).pathname:keyOf(u);
  const fromCache=()=>caches.open(C).then(c=>c.match(key,{ignoreSearch:true}));
  const offline=()=>fromCache().then(m=>m||(nav?caches.open(C).then(c=>c.match('./index.html',{ignoreSearch:true})):undefined)).then(m=>m||new Response('',{status:504,statusText:'offline'}));
- if(u.pathname.endsWith('/feed.json')){e.respondWith(fetch(r).then(x=>{e.waitUntil(putOk(key,x));return x}).catch(offline));return}
+ if(u.pathname.endsWith('/feed.json')){const net=fetch(r).then(x=>{e.waitUntil(putOk(key,x));return x});e.waitUntil(net.catch(()=>{}));
+  e.respondWith(Promise.race([net,new Promise(ok=>setTimeout(ok,4500))]).then(x=>x||fromCache().then(m=>m||net)).catch(offline));return}
  e.respondWith(fromCache().then(m=>{const net=fetch(nav?fresh(key):r).then(x=>{const w=putOk(key,x);if(!m)e.waitUntil(w);return w.then(()=>x)});if(m){e.waitUntil(net.catch(()=>{}));return m}return net.catch(offline)}))});

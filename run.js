@@ -213,5 +213,74 @@ T.perf=async b=>{const {ctx,p}=await fresh(b,'Ç'.repeat(40));const E=(f,a)=>p.e
  for(let i=0;i<30;i++)await p.click(`nav button >> nth=${i%5}`,{force:true,noWaitAfter:true});
  await ctx.setOffline(true);const off=await E(async()=>{const r=[];for(const v of ['home','list','hard','settings','texts','text','twords','smenu']){try{go(v,{curText:allTexts()[0].id});await new Promise(s=>setTimeout(s,80))}catch(e){r.push(v+':'+e.message)}}return r});
  ok('P9 hızlı sekme geçişi ve çevrimdışı tüm sekmeler hatasız',!off.length&&p.errs.length===0,{off,e:p.errs});await ctx.close()};
+// ---------- v2.3: okuma ekranı, koyu tema, veri güvenliği ----------
+T.ux=async b=>{
+ const lum=c=>{const m=c.match(/[\d.]+/g).map(Number).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*m[0]+.7152*m[1]+.0722*m[2]};
+ const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+ for(const scheme of ['light','dark']){const {ctx,p}=await fresh(b,'U',{colorScheme:scheme});
+  await p.evaluate(()=>{curText=allTexts()[0].id;go('text')});await p.waitForTimeout(150);
+  const r=await p.evaluate(()=>{const els=[...document.querySelectorAll('.txchips .badge, .txact .tbtn')];return{n:els.length,wrap:els.filter(e=>{const rg=document.createRange();rg.selectNodeContents(e);const ls=new Set([...rg.getClientRects()].map(x=>Math.round(x.top)));return ls.size>1}).map(e=>e.textContent),small:[...document.querySelectorAll('.txact .tbtn')].filter(e=>e.getBoundingClientRect().height<40).length,dc:[...document.querySelectorAll('.badge[class*="dc-"]')].map(e=>{const s=getComputedStyle(e);return[s.color,s.backgroundColor]})}});
+  ok(`A araç çubuğunda bölünen yazı yok (${scheme})`,r.n>=4&&r.wrap.length===0,r.wrap);ok(`A düğmeler en az 40 px (${scheme})`,r.small===0,r.small);
+  ok(`A zorluk çipi kontrastı ≥ 4.5 (${scheme})`,r.dc.length>0&&r.dc.every(([c,bg])=>ratio(c,bg)>=4.5),r.dc.map(([c,bg])=>ratio(c,bg).toFixed(2)));
+  await ctx.close()}
+ // oynatıcı şeridi
+ {const {ctx,p}=await fresh(b,'P');const E=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms);
+  await E(()=>{window.__sp=[];window.SpeechSynthesisUtterance=function(t){this.text=t};speechSynthesis.speak=function(u){window.__sp.push(u.text);setTimeout(()=>{u.onstart&&u.onstart()},5)};speechSynthesis.cancel=function(){};speechSynthesis.getVoices=()=>[{lang:'en-GB',name:'x'}];curText=allTexts()[0].id;go('text')});await W(150);
+  await p.click('[data-act=txlisten]');await W(200);
+  const g=await E(()=>{const pl=document.querySelector('#player'),nv=document.querySelector('nav');if(!pl)return null;const a=pl.querySelector('.pb').getBoundingClientRect(),n=nv.getBoundingClientRect();return{txt:pl.innerText,above:a.bottom<=n.top+1,sp:window.__sp.length,rd:document.querySelectorAll('.tk.rd').length,btn:document.querySelector('[data-act=txlisten]').textContent}});
+  ok('A dinlerken oynatıcı şeridi görünür, alt menünün üstünde',g&&g.above&&/Okunuyor · 1\//.test(g.txt),g);ok('A okunan cümle vurgulanır, düğme Durdur olur',g&&g.rd>0&&/Durdur/.test(g.btn),g);
+  await p.click('#player [data-act=rdpp]');await W(80);const ps=await E(()=>({txt:document.querySelector('#player').innerText,k:RD.k,spk:window._spk}));
+  ok('A duraklat: okuma durur, şerit "Duraklatıldı"',/Duraklatıldı/.test(ps.txt)&&!ps.spk,ps);
+  await p.click('#player [data-act=rdpp]');await W(150);const rs=await E(()=>({sp:window.__sp.slice(),k:RD.k}));
+  ok('A devam: aynı cümleden sürer',rs.sp.length===2&&rs.sp[0]===rs.sp[1],rs.sp);
+  await p.click('#player [data-act=txrate]');await W(60);ok('A şeritten hız değişir',await E(()=>S.settings.rate===1.15&&/Hızlı/.test(document.querySelector('#player').innerText)));
+  await p.click('#player [data-act=rdstop]');await W(60);ok('A ✕ şeridi kapatır',await E(()=>!document.querySelector('#player')&&!rdOn()&&!document.body.classList.contains('has-player')));
+  await p.click('[data-act=txlisten]');await W(100);await E(()=>go('home'));await W(100);ok('A ekrandan çıkınca okuma ve şerit kapanır',await E(()=>!document.querySelector('#player')&&!rdOn()));
+  ok('A hata yok',p.errs.length===0,p.errs);await ctx.close()}
+ // kalıcı depolama + yedek hatırlatması + feed zaman aşımı
+ {const ctx=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true,serviceWorkers:'block'});await mocks(ctx);
+  await ctx.addInitScript(()=>{window.__persist=0;try{Object.defineProperty(navigator,'storage',{configurable:true,value:{persisted:()=>Promise.resolve(false),persist:()=>{window.__persist++;return Promise.resolve(true)},estimate:()=>Promise.resolve({})}})}catch(e){}});
+  const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(URL0);await p.waitForTimeout(150);await p.fill('#pn','B');await p.click('[data-act=saveprof]');await p.waitForTimeout(150);
+  await p.reload();await p.waitForTimeout(300);ok('C açılışta kalıcı depolama istenir',await p.evaluate(()=>window.__persist>=1));
+  ok('C az ilerlemede yedek hatırlatması çıkmaz',await p.evaluate(()=>{go('home');return !document.querySelector('[data-act=bkdl]')}));
+  await p.evaluate(()=>{const ids=setIds();for(let i=0;i<20;i++)grade(ids[i%ids.length],true,false);go('home')});await p.waitForTimeout(80);
+  ok('C 20+ tekrarda haftalık yedek kartı çıkar',await p.evaluate(()=>!!document.querySelector('[data-act=bkdl]')&&/Henüz hiç yedek/.test(document.body.innerText)));
+  const [dl]=await Promise.all([p.waitForEvent('download',{timeout:5000}),p.click('[data-act=bkdl]')]);
+  ok('C tek dokunuşla JSON yedek iner',/^kelime-yedek-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()),dl.suggestedFilename());
+  ok('C yedekten sonra kart kaybolur, tarih kaydedilir',await p.evaluate(()=>!document.querySelector('[data-act=bkdl]')&&!!BK.get().last));
+  await p.evaluate(()=>{BK.set({last:Date.now()-8*864e5});go('home')});await p.waitForTimeout(60);ok('C 7 gün geçince kart yeniden çıkar',await p.evaluate(()=>/8 gün önce/.test(document.body.innerText)));
+  await p.click('[data-act=bksnooze]');await p.waitForTimeout(60);ok('C ✕ hatırlatmayı bir hafta erteler',await p.evaluate(()=>!document.querySelector('[data-act=bkdl]')&&BK.get().snooze>Date.now()+6*864e5));
+  await ctx.route(/feed\.json/,r=>setTimeout(()=>r.fulfill({contentType:'application/json',body:'{"texts":[]}'}).catch(()=>{}),9000));
+  const ms=await p.evaluate(async()=>{const t0=performance.now();try{await jget('feed.json?x=1',{tmo:5000})}catch(e){}return performance.now()-t0});ok('C feed isteği 5 sn içinde vazgeçer',ms<6500&&ms>4500,Math.round(ms));
+  ok('C hata yok',p.errs.length===0,p.errs);await ctx.close()}
+ // sekmeler arası eşitleme
+ {const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await mocks(ctx);const a=await ctx.newPage();a.errs=[];a.on('pageerror',e=>a.errs.push(e.message));
+  await a.goto(URL0);await a.waitForTimeout(150);await a.fill('#pn','S');await a.click('[data-act=saveprof]');await a.waitForTimeout(150);
+  const c=await ctx.newPage();c.errs=[];c.on('pageerror',e=>c.errs.push(e.message));await c.goto(URL0);await c.waitForTimeout(300);
+  const id=await c.evaluate(()=>{const id=setIds()[0];grade(id,true,false);grade(id,true,false);return id});await a.waitForTimeout(200);
+  const sa=await a.evaluate(id=>({ok:P(id).ok,key:curP()&&curP().key,view}),id);ok('C diğer sekmenin ilerlemesi bu sekmeye gelir',sa.ok===2,Object.assign(sa,{id}));
+  const id2=await a.evaluate(()=>{const id=setIds()[1];grade(id,true,false);return id});await c.waitForTimeout(200);
+  ok('C bu sekme kaydedince diğerinin ilerlemesi ezilmez',await c.evaluate(([x,y])=>P(x).ok===2&&P(y).ok===1,[id,id2]));
+  ok('C eşitlemede hata yok',a.errs.length===0&&c.errs.length===0,a.errs.concat(c.errs));await ctx.close()}
+};
+T.uxfix=async b=>{
+ {const {ctx,p}=await fresh(b,'F');const E=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms);
+  await E(()=>go('settings'));await W(80);await p.selectOption('#as','5');await W(80);await p.reload();await W(250);
+  ok('D1 çalışma seti boyutu yenilemeden sonra korunur',await E(()=>S.settings.activeSize===5),await E(()=>S.settings.activeSize));
+  const id=await E(()=>{WORDS.forEach(w=>{if(hasData(w)&&P(w.id).status==='unseen'){const q=PW(w.id);q.status='learned';q.mastery=3}});save();ensureActive();startSession('flash');go('study');return session.queue[0]});
+  await p.click('[data-act=flip]');await W(80);await p.click('[data-act=learnnow]');await W(450);await p.reload();await W(250);
+  ok('D2 hazır kelime kalmasa da "Öğrendim" kaydedilir',await E(id=>P(id).status==='learned',id),id);
+  await E(()=>{window.__sp=[];window.SpeechSynthesisUtterance=function(t){this.text=t};speechSynthesis.speak=u=>{window.__sp.push(u.text);setTimeout(()=>{u.onstart&&u.onstart();setTimeout(()=>u.onend&&u.onend(),60)},5)};speechSynthesis.cancel=()=>{};curText=allTexts()[0].id;go('text')});await W(120);
+  await p.click('[data-act=txlisten]');await W(30);await p.focus('#player [data-act=rdpp]');await W(250);
+  ok('D3 cümle değişince şerit düğmesindeki odak korunur',await E(()=>document.activeElement&&document.activeElement.dataset.act==='rdpp'&&window.__sp.length>=2),await E(()=>[document.activeElement.tagName,window.__sp.length]));
+  await E(()=>{stopSpeak();window.__sp=[];ttsRdy=false;speechSynthesis.getVoices=()=>[]});await E(()=>{document.querySelector('[data-act=txlisten]').click();document.querySelector('[data-act=txlisten]').click();document.querySelector('[data-act=txlisten]').click()});await W(1700);
+  ok('D4 hızlı Dinle→Durdur→Dinle tek okuma başlatır',await E(()=>window.__sp.length>=1&&new Set(window.__sp.slice(0,2)).size===window.__sp.slice(0,2).length&&RD.k<=window.__sp.length),await E(()=>({sp:window.__sp.slice(0,3),k:RD.k})));
+  ok('D hata yok',p.errs.length===0,p.errs);await ctx.close()}
+ {const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await mocks(ctx);const a=await ctx.newPage();await a.goto(URL0);await a.waitForTimeout(150);await a.fill('#pn','X');await a.click('[data-act=saveprof]');await a.waitForTimeout(150);
+  await a.evaluate(()=>{mkProfile('Y','🐻')});await a.waitForTimeout(100);const c=await ctx.newPage();await c.goto(URL0);await c.waitForTimeout(250);
+  await c.evaluate(()=>{startSession('flash');go('study')});const pidC=await c.evaluate(()=>curP().id);
+  await a.evaluate(pid=>{const m=PS.m();m.list=m.list.filter(x=>x.id!==pid);if(m.active===pid)m.active=m.list[0].id;PS.save()},pidC);await c.waitForTimeout(250);
+  ok('D5 başka sekmede profil silinince yarım oturum kapanır',await c.evaluate(pid=>curP()&&curP().id!==pid&&session===null&&view==='home',pidC));await ctx.close()}
+};
 (async()=>{const only=process.argv[2];const b=await chromium.launch();for(const k of Object.keys(T)){if(only&&!only.split(',').includes(k))continue;console.log('▶',k);try{await T[k](b)}catch(e){fail++;fails.push(k+': '+e.message.split('\n')[0]);console.log('  ✗ HATA',e.message.split('\n')[0])}}
  await b.close();srv.close();console.log(`\n${pass} geçti, ${fail} kaldı`);if(fail){console.log('Kalanlar:',fails.join(' | '));process.exit(1)}})();
