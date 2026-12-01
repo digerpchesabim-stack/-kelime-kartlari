@@ -109,7 +109,14 @@ nav button.on .pill{box-shadow:var(--dip)}
 .ch.on{box-shadow:inset 0 1px 2px rgba(0,0,0,.24)}
 .btn:active,.tbtn:active,.ch:active,#player button:active{transform:translateY(1px);box-shadow:var(--dip)}
 .tile:active{box-shadow:var(--glow),var(--dip)}
-@media print{.card,.tile,.sheet,nav,#player .pb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}html,body{background:none!important}}
+/* Tactile Atelier: gömülü halka, seçili durumlar, 1 px yerleşme, şeffaflık azaltmada opak düşüş */
+.ring{border-radius:50%;box-shadow:var(--dip)}
+.emb.on,.tbtn.on{box-shadow:var(--dip)}.btn.sel{box-shadow:var(--dip)}
+.tile,.card[data-act]{transition:transform .12s ease,box-shadow .12s ease}.btn{transition:transform .12s ease,box-shadow .12s ease}
+.tile:active,.card[data-act]:active{transform:translateY(1px)}
+@media (prefers-reduced-transparency:reduce),(forced-colors:active){.card,.tile,.sheet,nav,#player .pb{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-reduced-motion:reduce){.tile,.card[data-act],.btn{transition:none}}
+@media print{.card,.tile,.sheet,nav,#player .pb,.ring,.bar,.btn,.ch,.emb,.tbtn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}.card,.tile,.sheet{background:var(--card)!important;border-color:var(--line)!important}html,body{background:none!important}nav,#player{display:none!important}}
 </style>
 </head>
 <body>
@@ -508,7 +515,7 @@ function vSettings(){app().innerHTML=`<h1>Ayarlar</h1>
  <textarea id="txj" aria-label="Metin JSON" rows="3" placeholder="[ {&quot;id&quot;:&quot;...&quot;, &quot;title&quot;:&quot;...&quot;, &quot;paragraphs&quot;:[...]} ]" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:12px monospace;margin-bottom:10px"></textarea>
  <div class="grid2"><button class="btn" data-act="addtx">Metinleri ekle</button><button class="btn ghost" data-act="deltx">Eklenenleri sil</button></div></details>
  <div class="card"><b>İlerlemeyi sıfırla</b><div class="mute tiny" style="margin:4px 0 10px">Tüm ilerleme silinir.</div><button class="btn bad" data-act="reset">Sıfırla</button></div>
- <div class="mute tiny center">Sürüm 2.8 · ${WORDS.length} kırmızı kelime · ${WORDS.filter(hasData).length} hazır</div>`;
+ <div class="mute tiny center">Sürüm 2.9 · ${WORDS.length} kırmızı kelime · ${WORDS.filter(hasData).length} hazır</div>`;
  $('#snd').onchange=e=>{S.settings.sound=e.target.value==='1';save();sfx('ok')};
  $('#gl').onchange=e=>{S.settings.goal=+e.target.value;save();toast('Kaydedildi')};
  $('#smp').onchange=e=>{S.settings.simple=e.target.value==='1';save();applyFs();toast('Kaydedildi')};

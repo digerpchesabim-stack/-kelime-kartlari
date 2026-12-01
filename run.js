@@ -368,5 +368,23 @@ T.motiv=async b=>{const {ctx,p}=await fresh(b,'M');const E=(f,a)=>p.evaluate(f,a
  await p.setViewportSize({width:375,height:760});await E(()=>go('home'));await W(150);
  ok('M12 telefonda yatay taşma yok',await E(()=>document.documentElement.scrollWidth<=innerWidth));
  ok('M hata yok',p.errs.length===0,p.errs);await ctx.close()};
+T.atelier=async b=>{const {ctx,p}=await fresh(b,'A');const E=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms);
+ await E(()=>go('home'));await W(150);
+ const cs=(sel,pr)=>E(([s,k])=>{const e=document.querySelector(s);return e?getComputedStyle(e)[k]:null},[sel,pr]);
+ const bg=await E(()=>getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+ ok('A1 zemin saf beyaz/siyah değil',!/^#(fff|ffffff|000|000000)$/i.test(bg),bg);
+ const sup=await E(()=>CSS.supports('backdrop-filter','blur(1px)')||CSS.supports('-webkit-backdrop-filter','blur(1px)'));
+ const bf=await cs('.card','backdropFilter');ok('A2 kartta cam bulanıklığı (destek varsa)',!sup||/blur/.test(bf||''),bf);
+ ok('A3 kartta 1 px kenar ışığı',(await cs('.card','borderTopWidth'))==='1px');
+ ok('A4 halka gömülü (inset)',/inset/.test(await cs('.ring','boxShadow')||''));
+ ok('A5 alt menü cam yüzey',(await cs('nav','borderTopWidth'))==='1px');
+ await p.emulateMedia({forcedColors:'active'});await W(80);
+ ok('A6 opak düşüş: efekt kapalıyken bulanıklık yok',/none/.test(await cs('.card','backdropFilter')||'none'));
+ await p.emulateMedia({forcedColors:'none',media:'print'});await W(80);
+ const pr=await E(()=>({nav:getComputedStyle(document.querySelector('nav')).display,bf:getComputedStyle(document.querySelector('.card')).backdropFilter,sh:getComputedStyle(document.querySelector('.card')).boxShadow}));
+ ok('A7 baskıda efektler kapalı, menü gizli',pr.nav==='none'&&/none/.test(pr.bf||'none')&&pr.sh==='none',pr);
+ await p.emulateMedia({media:'screen'});await p.setViewportSize({width:375,height:760});await W(100);
+ ok('A8 telefonda yatay taşma yok',await E(()=>document.documentElement.scrollWidth<=innerWidth));
+ ok('A hata yok',p.errs.length===0,p.errs);await ctx.close()};
 (async()=>{const only=process.argv[2];const b=await chromium.launch();for(const k of Object.keys(T)){if(only&&!only.split(',').includes(k))continue;console.log('▶',k);try{await T[k](b)}catch(e){fail++;fails.push(k+': '+e.message.split('\n')[0]);console.log('  ✗ HATA',e.message.split('\n')[0])}}
  await b.close();srv.close();console.log(`\n${pass} geçti, ${fail} kaldı`);if(fail){console.log('Kalanlar:',fails.join(' | '));process.exit(1)}})();
