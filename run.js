@@ -386,5 +386,17 @@ T.atelier=async b=>{const {ctx,p}=await fresh(b,'A');const E=(f,a)=>p.evaluate(f
  await p.emulateMedia({media:'screen'});await p.setViewportSize({width:375,height:760});await W(100);
  ok('A8 telefonda yatay taşma yok',await E(()=>document.documentElement.scrollWidth<=innerWidth));
  ok('A hata yok',p.errs.length===0,p.errs);await ctx.close()};
+T.icon=async b=>{const {ctx,p}=await fresh(b,'I');const E=(f,a)=>p.evaluate(f,a);
+ const m=await E(()=>fetch('manifest.json').then(r=>r.json()));
+ ok('I1 manifest renkleri #ece8df',m.theme_color==='#ece8df'&&m.background_color==='#ece8df',m.theme_color+' '+m.background_color);
+ const sz=await E(async()=>{const o={};for(const n of [192,512]){const bl=await fetch('icon-'+n+'.png').then(r=>r.blob());const im=await createImageBitmap(bl);o[n]=im.width+'x'+im.height}return o});
+ ok('I2 PNG ikonlar doğru boyutta',sz[192]==='192x192'&&sz[512]==='512x512',sz);
+ const sv=await E(async()=>{const a=await fetch('icon.svg').then(r=>r.text()),b=await fetch('icon-large.svg').then(r=>r.text());return[a,b].every(s=>/#24221e/i.test(s)&&/#d66853/i.test(s)&&/#ece8df/i.test(s))});
+ ok('I3 SVG ikonlar logo paletinde',sv);
+ const px=await E(async()=>{const im=await createImageBitmap(await fetch('icon-512.png').then(r=>r.blob()));const c=new OffscreenCanvas(512,512),x=c.getContext('2d');x.drawImage(im,0,0);const g=(a,b)=>[...x.getImageData(a,b,1,1).data].slice(0,3).join(',');return{bg:g(4,4),dark:g(150,150),coral:g(380,380)}});
+ ok('I4 PNG: zemin krem, sol-üst kömür, sağ-alt mercan',px.bg==='236,232,223'&&px.dark==='36,34,30'&&px.coral==='214,104,83',px);
+ const tc=await E(()=>[...document.querySelectorAll('meta[name=theme-color]')].map(x=>x.content).join(' '));
+ ok('I5 tema rengi meta açık/koyu',tc==='#ece8df #13161c',tc);
+ ok('I hata yok',p.errs.length===0,p.errs);await ctx.close()};
 (async()=>{const only=process.argv[2];const b=await chromium.launch();for(const k of Object.keys(T)){if(only&&!only.split(',').includes(k))continue;console.log('▶',k);try{await T[k](b)}catch(e){fail++;fails.push(k+': '+e.message.split('\n')[0]);console.log('  ✗ HATA',e.message.split('\n')[0])}}
  await b.close();srv.close();console.log(`\n${pass} geçti, ${fail} kaldı`);if(fail){console.log('Kalanlar:',fails.join(' | '));process.exit(1)}})();
