@@ -65,7 +65,7 @@ input[type=search],input[type=text],select{width:100%;padding:14px 16px;border-r
 .emg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 0}.emb{border:2px solid transparent;background:var(--card);border-radius:18px;font-size:32px;padding:10px 0;box-shadow:var(--shadow)}.emb.on{border-color:var(--red);background:var(--red-soft)}
 .chs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin-bottom:8px;scrollbar-width:none}.chs::-webkit-scrollbar{display:none}.upd{position:fixed;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));z-index:60;background:var(--ink);color:var(--card);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);font-weight:700}.upd span{flex:1}.upd button{border:0;border-radius:12px;padding:9px 14px;background:var(--red);color:#fff;font:800 14px inherit;font-family:inherit}
 @media print{nav,.no-print,#sheet,.toast,.upd{display:none!important}body{background:#fff!important}main{padding-bottom:0!important}.card{box-shadow:none!important;border:1px solid #ddd;break-inside:avoid}}
-.tk.rd{background:var(--blue-soft);border-radius:4px}
+.tk.rd{background:var(--blue-soft);border-radius:4px;scroll-margin:80px 0 190px}
 .txbar{margin-bottom:12px}.txchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}.txchips::-webkit-scrollbar{display:none}.txchips .badge{flex:none;white-space:nowrap;overflow-wrap:normal}
 .txact{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}.tbtn{min-height:44px;border:0;border-radius:14px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);font:700 14px/1.1 inherit;font-family:inherit;white-space:nowrap;overflow-wrap:normal;padding:0 8px;cursor:pointer}.tbtn.on{background:var(--red-soft);color:var(--red-t)}
 .badge.dc-Kolay{background:var(--ok-soft);color:var(--ok-t)}.badge.dc-Orta{background:var(--amber-soft);color:var(--amber-t)}.badge.dc-Zor{background:var(--red-soft);color:var(--red-t)}
@@ -494,7 +494,7 @@ function vSettings(){app().innerHTML=`<h1>Ayarlar</h1>
  <textarea id="txj" aria-label="Metin JSON" rows="3" placeholder="[ {&quot;id&quot;:&quot;...&quot;, &quot;title&quot;:&quot;...&quot;, &quot;paragraphs&quot;:[...]} ]" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:12px monospace;margin-bottom:10px"></textarea>
  <div class="grid2"><button class="btn" data-act="addtx">Metinleri ekle</button><button class="btn ghost" data-act="deltx">Eklenenleri sil</button></div></details>
  <div class="card"><b>İlerlemeyi sıfırla</b><div class="mute tiny" style="margin:4px 0 10px">Tüm ilerleme silinir.</div><button class="btn bad" data-act="reset">Sıfırla</button></div>
- <div class="mute tiny center">Sürüm 2.4 · ${WORDS.length} kırmızı kelime · ${WORDS.filter(hasData).length} hazır</div>`;
+ <div class="mute tiny center">Sürüm 2.5 · ${WORDS.length} kırmızı kelime · ${WORDS.filter(hasData).length} hazır</div>`;
  $('#snd').onchange=e=>{S.settings.sound=e.target.value==='1';save();sfx('ok')};
  $('#gl').onchange=e=>{S.settings.goal=+e.target.value;save();toast('Kaydedildi')};
  $('#smp').onchange=e=>{S.settings.simple=e.target.value==='1';save();applyFs();toast('Kaydedildi')};
@@ -639,7 +639,11 @@ const RLBL=()=>({0.7:'Yavaş',0.9:'Normal',1.15:'Hızlı'})[S.settings.rate||.9]
 function rdStart(){const T1=getText(curText);if(!T1)return;const sents=[];visParas(T1).forEach((para,pi)=>{const re=/[^.!?]+[.!?]*["”]?\s*/g;let m;while((m=re.exec(para))){const s0=m.index+(m[0].length-m[0].trimStart().length),tx=m[0].trim();if(tx)sents.push({pi,s0,tx})}});
  if(!sents.length)return;Object.assign(RD,{sents,k:0,paused:false,tid:curText,cur:null});try{speechSynthesis.cancel()}catch(e){}paintPlayer();rdWait()}
 function rdWait(){const w=RD.w=(RD.w||0)+1;ttsWait(()=>{if(RD.w===w)rdRun()})}
-function rdMark(){const sn=RD.cur;if(!sn||RD.paused)return;document.querySelectorAll(`.tk[data-p="${sn.pi}"]`).forEach(e=>{const o=+e.dataset.o;if(o>=sn.s0&&o<sn.s0+sn.tx.length)e.classList.add('rd')})}
+function rdMark(){const sn=RD.cur;if(!sn||RD.paused)return;let first=null;document.querySelectorAll(`.tk[data-p="${sn.pi}"]`).forEach(e=>{const o=+e.dataset.o;if(o>=sn.s0&&o<sn.s0+sn.tx.length){e.classList.add('rd');if(!first)first=e}});
+ /* okunan cümleyi görünür tut; son 3 sn içinde elle kaydırıldıysa metni çekiştirme */
+ if(first&&Date.now()-(RD.uScr||0)>3000){RD.aScr=Date.now();try{first.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(x){}}}
+/* kendi otomatik kaydırmamızın ürettiği scroll olaylarını (1,2 sn) elle kaydırma sayma */
+addEventListener('scroll',()=>{if(rdOn()&&Date.now()-(RD.aScr||0)>1200)RD.uScr=Date.now()},{passive:true});
 function rdRun(){if(!RD.sents.length||RD.paused)return;try{speechSynthesis.cancel()}catch(e){}const tok=window._spk=(window._spkN=(window._spkN||0)+1);
  const nx=()=>{if(window._spk!==tok)return;clrSpk();RD.cur=null;if(RD.k>=RD.sents.length){window._spk=0;RD.sents=[];paintPlayer();if(view==='text')render();return}
   const sn=RD.sents[RD.k++],rt=S.settings.rate||.9,u=mkU(sn.tx,rt);RD.cur=sn;paintPlayer();let fin=false,wd=0;const step=()=>{if(fin)return;fin=true;clearTimeout(wd);nx()};

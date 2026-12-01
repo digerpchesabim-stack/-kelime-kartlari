@@ -333,5 +333,16 @@ T.widefix=async b=>{const {ctx,p}=await fresh(b,'X',{viewport:{width:1000,height
  const g=await E(()=>{const s=document.querySelector('#sheet .sheet').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return{panelLeft:Math.round(s.left),textRight:Math.round(m.right)}});
  ok('F3 büyük yazıda panel metnin üstüne binmez',g.textRight<=g.panelLeft,g);
  ok('F hata yok',p.errs.length===0,p.errs);await ctx.close()};
+T.rdscroll=async b=>{const {ctx,p}=await fresh(b,'K');const E=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms);
+ await E(()=>{const paras=[];for(let i=0;i<14;i++)paras.push('This is sentence number '+(i+1)+' in a long reading text. It has a second part too.');S.custom=(S.custom||[]).concat({id:'uscroll',title:'Uzun',topic:'',cat:'gunluk',date:today(),paragraphs:paras,more:[],tr:[],gloss:{},custom:1});save();
+  window.__u=[];window.SpeechSynthesisUtterance=function(t){this.text=t};speechSynthesis.speak=u=>{window.__u.push(u);setTimeout(()=>u.onstart&&u.onstart(),5)};speechSynthesis.cancel=()=>{};curText='uscroll';go('text');scrollTo(0,0)});await W(150);
+ await p.click('[data-act=txlisten]');await W(200);const y0=await E(()=>scrollY);
+ await E(()=>{RD.k=20;window.__u[window.__u.length-1].onend()});await W(900);
+ const r1=await E(()=>{const e=document.querySelector('.tk.rd').getBoundingClientRect();return{y:scrollY,top:Math.round(e.top),bot:Math.round(e.bottom),h:innerHeight}});
+ ok('S1 okunan cümle görünüm dışındaysa ekrana kaydırılır',r1.y>y0&&r1.top>=0&&r1.bot<=r1.h-150,r1);
+ await W(400);await E(()=>{scrollTo(0,0);dispatchEvent(new Event('scroll'))});await W(100);
+ await E(()=>{RD.k=24;window.__u[window.__u.length-1].onend()});await W(700);ok('S2 elle kaydırdıktan sonraki 3 sn içinde otomatik kaydırma yok',await E(()=>scrollY)<5,await E(()=>scrollY));
+ await E(()=>{RD.uScr=Date.now()-3500;RD.k=26;window.__u[window.__u.length-1].onend()});await W(800);ok('S3 3 sn sonra otomatik kaydırma yeniden çalışır',await E(()=>scrollY)>50,await E(()=>scrollY));
+ ok('S hata yok',p.errs.length===0,p.errs);await ctx.close()};
 (async()=>{const only=process.argv[2];const b=await chromium.launch();for(const k of Object.keys(T)){if(only&&!only.split(',').includes(k))continue;console.log('▶',k);try{await T[k](b)}catch(e){fail++;fails.push(k+': '+e.message.split('\n')[0]);console.log('  ✗ HATA',e.message.split('\n')[0])}}
  await b.close();srv.close();console.log(`\n${pass} geçti, ${fail} kaldı`);if(fail){console.log('Kalanlar:',fails.join(' | '));process.exit(1)}})();
