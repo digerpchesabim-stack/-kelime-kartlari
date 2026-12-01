@@ -45,7 +45,7 @@ T.offline=async b=>{const {ctx,p}=await fresh(b);await p.waitForTimeout(1200);aw
 T.swbuild=async()=>{const {execFileSync}=require('child_process'),crypto=require('crypto');const SW=path.join(ROOT,'sw.js'),RE=/const C='(kelime-[^']*)';/;
  const build=()=>execFileSync('python3',[BUILD],{encoding:'utf8'});const ver=()=>(fs.readFileSync(SW,'utf8').match(RE)||[])[1];
  const orig=fs.readFileSync(SW,'utf8');fs.writeFileSync(SW,orig.replace(RE,"const C='kelime-eski';"));
- const out=build();const v1=ver();const h=crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,'index.html'))).update(Buffer.concat([Buffer.from([0]),fs.readFileSync(path.join(ROOT,'manifest.json'))])).digest('hex').slice(0,10);
+ const out=build();const v1=ver();const h0=crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,'index.html')));['manifest.json','icon.svg','icon-large.svg','icon-192.png','icon-512.png'].forEach(n=>{const f=path.join(ROOT,n);if(fs.existsSync(f))h0.update(Buffer.concat([Buffer.from([0]),fs.readFileSync(f)]))});const h=h0.digest('hex').slice(0,10);
  ok('30 build.py sw.js sürümünü içerik hash\'iyle günceller',v1==='kelime-'+h,{v1,h});ok('30 build çıktı satırı korunur',/hazir: \d+ \/ \d+ \| cumle-eslesmeyen: \[\] \| CHECK: \[\]/.test(out));
  build();ok('30 aynı girdide sürüm aynı kalır',ver()===v1,ver());ok('30 sw.js geri kalanı değişmez',fs.readFileSync(SW,'utf8').replace(RE,'')===orig.replace(RE,''))};
 T.swopt=async b=>{MISS.add('/icon-512.png');try{const {ctx,p}=await fresh(b,'');await p.waitForTimeout(1200);await p.reload();await p.waitForTimeout(400);
