@@ -1,4 +1,4 @@
-const C='kelime-0ba2dcec88';
+const C='kelime-2f35c2b4b9';
 const REQ=['./index.html'];
 const OPT=['./manifest.json','./icon.svg','./icon-large.svg','./icon-192.png','./icon-512.png'];
 const keyOf=u=>{const p=u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname;return u.origin+p};

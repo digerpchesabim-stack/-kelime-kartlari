@@ -405,7 +405,8 @@ T.splash=async b=>{const {ctx,p}=await fresh(b,'S');const E=(f,a)=>p.evaluate(f,
  ok('SP3 logo 88px, çubuk 180px',s0&&s0.logo===88&&s0.bar===180,s0);
  ok('SP4 sürüm etiketi APP_VER ile aynı',s0&&s0.ver===await E(()=>'v'+APP_VER),s0&&s0.ver);
  ok('SP5 tıklamayı engellemez',s0&&s0.pe==='none');
- await W(1700);ok('SP6 ~1.2 sn sonra kaybolur ve DOM\'dan çıkar',await E(()=>!document.getElementById('splash-screen')));
+ await E(()=>new Promise(r=>setTimeout(r,Math.max(0,(window.__sp0||0)+1700-performance.now()))));ok('SP6a görünme anından 1.7 sn sonra hâlâ ekranda',await E(()=>{const s=document.getElementById('splash-screen');return!!s&&!s.classList.contains('out')}));
+ await E(()=>new Promise(r=>setTimeout(r,Math.max(0,(window.__sp0||0)+2500-performance.now()))));ok('SP6 ~2.0 sn görünür, 0.4 sn solar ve DOM\'dan çıkar',await E(()=>!document.getElementById('splash-screen')));
  const m=await E(()=>fetch('manifest.json').then(r=>r.json()));ok('SP7 manifest adı Klime',m.name==='Klime — Kelime Kartları'&&m.short_name==='Klime',m.name);
  ok('SP8 sayfa başlığı',await E(()=>document.title)==='Klime — Kelime Kartları');
  ok('SP hata yok',p.errs.length===0,p.errs);await ctx.close()};
