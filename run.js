@@ -282,5 +282,14 @@ T.uxfix=async b=>{
   await a.evaluate(pid=>{const m=PS.m();m.list=m.list.filter(x=>x.id!==pid);if(m.active===pid)m.active=m.list[0].id;PS.save()},pidC);await c.waitForTimeout(250);
   ok('D5 başka sekmede profil silinince yarım oturum kapanır',await c.evaluate(pid=>curP()&&curP().id!==pid&&session===null&&view==='home',pidC));await ctx.close()}
 };
+T.bkrestore=async b=>{const ctx=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await mocks(ctx);const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+ await p.goto(URL0);await p.waitForTimeout(150);await p.fill('#pn','R');await p.click('[data-act=saveprof]');await p.waitForTimeout(150);
+ const bk=await p.evaluate(()=>{const ids=setIds();for(let i=0;i<25;i++)grade(ids[i%ids.length],true,false);return JSON.stringify({app:'kelime-kartlari',state:S})});
+ await p.evaluate(()=>{localStorage.removeItem('kelime_bk_v1');go('settings')});await p.waitForTimeout(80);await p.fill('#bk',bk);await p.click('[data-act=loadbk]');await p.waitForTimeout(120);
+ ok('E metinden geri yükleme yedek tarihini kaydeder, kart çıkmaz',await p.evaluate(()=>!!BK.get().last&&!BK.get().snooze&&view==='home'&&!document.querySelector('[data-act=bkdl]')));
+ await p.evaluate(()=>{localStorage.removeItem('kelime_bk_v1');go('settings')});await p.waitForTimeout(80);
+ await p.setInputFiles('#file',{name:'yedek.json',mimeType:'application/json',buffer:Buffer.from(bk)});await p.waitForTimeout(300);
+ ok('E dosyadan geri yükleme yedek tarihini kaydeder, kart çıkmaz',await p.evaluate(()=>!!BK.get().last&&view==='home'&&!document.querySelector('[data-act=bkdl]')));
+ ok('E hata yok',p.errs.length===0,p.errs);await ctx.close()};
 (async()=>{const only=process.argv[2];const b=await chromium.launch();for(const k of Object.keys(T)){if(only&&!only.split(',').includes(k))continue;console.log('▶',k);try{await T[k](b)}catch(e){fail++;fails.push(k+': '+e.message.split('\n')[0]);console.log('  ✗ HATA',e.message.split('\n')[0])}}
  await b.close();srv.close();console.log(`\n${pass} geçti, ${fail} kaldı`);if(fail){console.log('Kalanlar:',fails.join(' | '));process.exit(1)}})();

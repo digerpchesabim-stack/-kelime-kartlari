@@ -480,7 +480,7 @@ function vSettings(){app().innerHTML=`<h1>Ayarlar</h1>
  $('#smp').onchange=e=>{S.settings.simple=e.target.value==='1';save();applyFs();toast('Kaydedildi')};
 $('#fsz').onchange=e=>{S.settings.fs=+e.target.value;save();applyFs();render()};
 $('#as').onchange=e=>{S.settings.activeSize=+e.target.value;ensureActive();toast('Kaydedildi')};
- $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);const st=o.state||o;if(!st||st.v!==1||!st.progress||typeof st.progress!=='object'||Array.isArray(st.progress))throw 0;S=sanitizeState(st);reloadCustom();save();ensureActive();toast('Yedek yüklendi');go('home')}catch(x){toast('Geçersiz yedek dosyası')}};r.readAsText(f)}}
+ $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);const st=o.state||o;if(!st||st.v!==1||!st.progress||typeof st.progress!=='object'||Array.isArray(st.progress))throw 0;S=sanitizeState(st);reloadCustom();save();ensureActive();BK.set({last:Date.now(),snooze:0});toast('Yedek yüklendi');go('home')}catch(x){toast('Geçersiz yedek dosyası')}};r.readAsText(f)}}
 /* ===== texts ===== */
 const ALIAS={};WORDS.forEach(w=>{const m=/^(.*?)\((.*?)\)(.*)$/.exec(w.id);if(m){ALIAS[m[1]+m[3]]=w.id;ALIAS[m[1]+m[2]+m[3]]=w.id}});
 const tryId=x=>byId[x]?x:(ALIAS[x]||null);
@@ -810,7 +810,7 @@ document.addEventListener('click',e=>{const q0=e.target.closest('button,[data-ac
  case'import':return $('#file').click();
  case'reset':{if(!window._rs){window._rs=1;el.textContent='Emin misin? Tekrar dokun';setTimeout(()=>{window._rs=0;if(el.isConnected)el.textContent='Sıfırla'},4000);return}window._rs=0;S=StorageService.reset();reloadCustom();ensureActive();toast('Sıfırlandı');return go('home')}
  case'copybk':{const ta=$('#bk');ta.value=JSON.stringify({app:'kelime-kartlari',exportedAt:new Date().toISOString(),state:S});ta.select();let ok=false;try{navigator.clipboard.writeText(ta.value).then(()=>toast('Panoya kopyalandı'),()=>toast('Metni seçip elle kopyala'));ok=true}catch(x){}if(!ok)toast('Metni seçip elle kopyala');return}
- case'loadbk':{try{const o=JSON.parse($('#bk').value);const st=o.state||o;if(!st||st.v!==1||!st.progress||typeof st.progress!=='object'||Array.isArray(st.progress))throw 0;S=sanitizeState(st);reloadCustom();save();ensureActive();toast('Yedek yüklendi');return go('home')}catch(x){return toast('Geçersiz yedek metni')}}
+ case'loadbk':{try{const o=JSON.parse($('#bk').value);const st=o.state||o;if(!st||st.v!==1||!st.progress||typeof st.progress!=='object'||Array.isArray(st.progress))throw 0;S=sanitizeState(st);reloadCustom();save();ensureActive();BK.set({last:Date.now(),snooze:0});toast('Yedek yüklendi');return go('home')}catch(x){return toast('Geçersiz yedek metni')}}
  }});
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){(()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(nw)nw.addEventListener('statechange',()=>{if(nw.state==='activated'&&had)showUpd()})})}).catch(()=>{})})()}
 reloadCustom();if(curP()){ensureActive();setTimeout(()=>refreshOnline(false),1500);setTimeout(fillPending,4000)}else view='welcome';checkShare();bkPersist();
