@@ -2,7 +2,8 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..','docs');const PORT=8800+Math.floor(Math.random()*100);
 const MT={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
-const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0].split('#')[0]);if(u==='/')u='/index.html';const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)){r.statusCode=404;return r.end('nf')}r.setHeader('content-type',MT[path.extname(f)]||'text/plain');r.end(fs.readFileSync(f))}).listen(PORT);
+const MISS=new Set();
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0].split('#')[0]);if(u==='/')u='/index.html';if(MISS.has(u)){r.statusCode=404;return r.end('nf')}const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)){r.statusCode=404;return r.end('nf')}r.setHeader('content-type',MT[path.extname(f)]||'text/plain');r.end(fs.readFileSync(f))}).listen(PORT);
 const URL0=`http://localhost:${PORT}/`;let pass=0,fail=0;const fails=[];
 function ok(name,cond,info){if(cond){pass++;console.log('  ✓',name)}else{fail++;fails.push(name);console.log('  ✗',name,info===undefined?'':JSON.stringify(info))}}
 async function mocks(ctx){
@@ -41,6 +42,19 @@ T.offline=async b=>{const {ctx,p}=await fresh(b);await p.waitForTimeout(1200);aw
  const ext=await p.evaluate(async()=>{const ks=await caches.keys();let n=0,ext=0;for(const k of ks){const c=await caches.open(k);for(const r of await c.keys()){n++;if(!r.url.startsWith(location.origin))ext++}}return{n,ext,ks}});
  ok('7 dış istekler önbelleğe yazılmıyor',ext.ext===0,ext);
  await ctx.setOffline(true);await p.reload();await p.waitForTimeout(400);ok('7 çevrimdışı açılış',await p.evaluate(()=>WORDS.length===1288||WORDS.length>1288));await ctx.setOffline(false);await ctx.close()};
+T.swbuild=async()=>{const {execFileSync}=require('child_process'),crypto=require('crypto');const SW=path.join(ROOT,'sw.js'),RE=/const C='(kelime-[^']*)';/;
+ const build=()=>execFileSync('python3',[path.join(__dirname,'..','src','build.py')],{encoding:'utf8'});const ver=()=>(fs.readFileSync(SW,'utf8').match(RE)||[])[1];
+ const orig=fs.readFileSync(SW,'utf8');fs.writeFileSync(SW,orig.replace(RE,"const C='kelime-eski';"));
+ const out=build();const v1=ver();const h=crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,'index.html'))).update(Buffer.concat([Buffer.from([0]),fs.readFileSync(path.join(ROOT,'manifest.json'))])).digest('hex').slice(0,10);
+ ok('30 build.py sw.js sürümünü içerik hash\'iyle günceller',v1==='kelime-'+h,{v1,h});ok('30 build çıktı satırı korunur',/hazir: \d+ \/ \d+ \| cumle-eslesmeyen: \[\] \| CHECK: \[\]/.test(out));
+ build();ok('30 aynı girdide sürüm aynı kalır',ver()===v1,ver());ok('30 sw.js geri kalanı değişmez',fs.readFileSync(SW,'utf8').replace(RE,'')===orig.replace(RE,''))};
+T.swopt=async b=>{MISS.add('/icon-512.png');try{const {ctx,p}=await fresh(b,'');await p.waitForTimeout(1200);await p.reload();await p.waitForTimeout(400);
+ ok('31 opsiyonel dosya 404 olsa da SW kurulur',await p.evaluate(()=>!!navigator.serviceWorker.controller));
+ const c=await p.evaluate(async()=>{const c=await caches.open((await caches.keys()).find(k=>k.startsWith('kelime-')));const u=(await c.keys()).map(r=>new URL(r.url).pathname);return{idx:u.some(x=>x.endsWith('/index.html')),i512:u.some(x=>x.endsWith('icon-512.png')),man:u.some(x=>x.endsWith('manifest.json'))}});
+ ok('31 zorunlu ve diğer dosyalar önbellekte, 404 dosya yok',c.idx&&c.man&&!c.i512,c);
+ await ctx.setOffline(true);await p.goto(URL0+'?l=abc');await p.waitForTimeout(400);ok('31 çevrimdışı ?l= linki index.html\'den açılır',await p.evaluate(()=>typeof WORDS!=='undefined'&&WORDS.length>=1288));
+ const st=await p.evaluate(()=>fetch('icon-512.png').then(r=>r.status).catch(()=>'err'));ok('31 çevrimdışı eksik dosyaya HTML dönmez',st!==200,st);
+ await ctx.setOffline(false);await ctx.close()}finally{MISS.delete('/icon-512.png')}};
 // ---------- B: hızlı kazançlar ----------
 T.quick=async b=>{const {ctx,p}=await fresh(b);const E=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms);
  const m=await E(()=>{const id=setIds()[0];grade(id,false,false);const a=mistIds().includes(id);grade(id,false,false);const b2=mistIds().includes(id);grade(id,true,false);grade(id,true,false);const c=mistIds().includes(id);grade(id,true,false);return{a,b2,c,d:mistIds().includes(id)}});
@@ -57,6 +71,7 @@ T.quick=async b=>{const {ctx,p}=await fresh(b);const E=(f,a)=>p.evaluate(f,a),W=
  const wd=await E(()=>accepts(byId[session.queue[0]])[0]);
  if(wd.length>=4){await p.fill('#ti',wd.slice(0,-1)+(wd.slice(-1)==='z'?'q':'z'));await p.click('[data-act=tsubmit]');await W(60);
   ok('11 tek harf hatası "neredeyse doğru"',await E(()=>session.lastOk&&session.near&&document.body.innerText.includes('Neredeyse')))}
+ else{await p.click('[data-act=tskip]');await W(60)}
  await p.click('[data-act=next]');await W(60);
  const w2=await E(()=>accepts(byId[session.queue[0]])[0]);await p.click('[data-act=thint]');await p.click('[data-act=thint]');await W(40);
  ok('11 harf al girdiye harf yazar',await E(()=>document.querySelector('#ti').value)===w2.slice(0,2));
@@ -145,5 +160,58 @@ T.handlers=async b=>{const {ctx,p}=await fresh(b,'Ali',{timezoneId:'Europe/Istan
  await E(()=>go('settings'));await W(80);const ta=await p.$('#bk');if(ta){await p.fill('#bk',bk);await p.click('[data-act=loadbk]');await W(120);ok('6 yedekten yüklemede özel kelime hemen görünür',await E(()=>!!byId.qqq))}else ok('6 yedek metin alanı bulundu',false);
  await E(()=>go('settings'));await W(60);await p.click('[data-act=reset]');await p.click('[data-act=reset]');await W(120);const rs=await E(()=>({qqq:!!byId.qqq,cw:Object.keys(S.cw||{}).length,learned:learnedIds().length,seen:totalSeen()}));ok('6 Sıfırla düğmesi özel kelimeleri kaldırır',!rs.qqq&&rs.cw===0&&rs.learned===0&&rs.seen===0,rs);
  ok('H hata yok',p.errs.length===0,p.errs);await ctx.close()};
+T.guard=async b=>{const {ctx,p}=await fresh(b,'Ali');const E=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms);
+ // bozuk/kötü niyetli yedek: şema temizliği + XSS
+ const bad=JSON.stringify({state:{v:1,progress:{x:{status:'zzz',mastery:99,seen:'a'},y:5},settings:{goal:'<img src=x onerror="window.__x=1">',rate:'fast',evil:1},stats:'no',lists:[{id:'l1',name:'<b id=xb>x</b>',ids:['a',3]},7],junk:{a:1}}});
+ await E(()=>go('settings'));await W(60);await p.fill('#bk',bad);await p.click('[data-act=loadbk]');await W(150);
+ const r=await E(()=>({ks:Object.keys(S).includes('junk'),ev:'evil' in S.settings,g:S.settings.goal,st:S.stats&&S.stats.today&&S.stats.today.n,pr:S.progress.x,py:'y' in S.progress,l:S.lists,x:window.__x,xb:!!document.getElementById('xb')}));
+ ok('26 yedek: bilinmeyen alanlar atılır, tipler düzeltilir',!r.ks&&!r.ev&&r.g===undefined&&r.st===0&&r.pr.status==='unseen'&&r.pr.mastery===3&&r.pr.seen===0&&!r.py&&r.l.filter(l=>l.id==='l1').length===1&&r.l.find(l=>l.id==='l1').ids.length===1&&r.l.length<=2,r);
+ await E(()=>go('hard'));await W(60);ok('26 liste adı kaçışlı, betik çalışmaz',!(await E(()=>window.__x))&&!(await E(()=>!!document.getElementById('xb'))));
+ // bozuk localStorage + kota
+ const c=await E(()=>{localStorage.setItem(curP().key,'{bozuk');bootProfile();const okb=S.v===1&&typeof S.progress==='object';const o=Storage.prototype.setItem;Storage.prototype.setItem=function(){const e=new Error('q');e.name='QuotaExceededError';throw e};save();Storage.prototype.setItem=o;return{okb,t:[...document.querySelectorAll('.toast')].map(x=>x.textContent).join('|')}});
+ ok('27 bozuk JSON varsayılana döner',c.okb,c);ok('27 kota dolunca uyarı',/dolu/.test(c.t),c);
+ // TTS yoksa çökmez
+ ok('28 speechSynthesis yoksa çökmez',await E(()=>{const d=Object.getOwnPropertyDescriptor(window,'speechSynthesis');delete window.speechSynthesis;let ok=true;try{speak('hello')}catch(e){ok=false}if(d)Object.defineProperty(window,'speechSynthesis',d);return ok}));
+ // çift dokunma
+ const d=await E(()=>{const id=WORDS.find(w=>hasData(w)).id;session={m:'flash',queue:[id,id],idx:0,res:{ok:0,bad:0},total:2,flip:true};go('study');const bt=document.querySelector('[data-act=ans]');if(!bt)return null;bt.click();const b2=document.querySelector('[data-act=ans]');b2&&b2.click();return session?session.res.ok+session.res.bad:-1});
+ ok('29 çift dokunmada cevap bir kez sayılır',d===1,d);
+ ok('G hata yok',p.errs.length===0,p.errs);await ctx.close()};
+// ---------- L: mantık ----------
+T.logic=async b=>{const {ctx,p}=await fresh(b,'Ali',{timezoneId:'Europe/Istanbul'});const E=(f,a)=>p.evaluate(f,a);
+ ok('L1 erken tekrar aralığı şişirmez',await E(()=>{const id=WORDS.find(w=>hasData(w)&&P(w.id).status==='unseen').id;learn(id);const d0=P(id).due,s0=P(id).step;for(let i=0;i<5;i++)grade(id,true,false);const a=P(id).due===d0&&P(id).step===s0;PW(id).due=Date.now()-1;grade(id,true,false);return a&&P(id).step===s0+1}));
+ const sk=await E(()=>{S.stats.last='2026-01-01';S.stats.streak=5;go('home');const h=/ 5 gün/.test(document.body.innerText);S.stats.last=dkey(dAgo(1));go('home');return{h,y:/ 5 gün/.test(document.body.innerText)}});
+ ok('L2 kopan seri ekranda 0 görünür, dünkü seri korunur',!sk.h&&sk.y,sk);
+ await p.clock.setFixedTime(new Date('2026-10-31T01:30:00+03:00'));
+ ok('L3 haftalık grafik gün adı yerel saate göre',await E(()=>{const c=weekChart();return c.lastIndexOf('Ct')>c.lastIndexOf('Cu')}));
+ ok('L4 büyük liste paylaşım kodu çökmez, gidiş-dönüş',await E(()=>{S.cw={};for(let i=0;i<400;i++){const k='zq'+String.fromCharCode(97+i%26)+String.fromCharCode(97+(i/26|0)%26);S.cw[k]={id:k,word:k,tr:'ş'.repeat(80),en:'The '+k+' '+'x'.repeat(200),entr:'ğ'.repeat(150),custom:1}}reloadCustom();const d=parseShare(shareCode({name:'Çğüşİö',ids:Object.keys(S.cw)}));S.cw={};reloadCustom();return !!d&&d.n==='Çğüşİö'&&d.w.length===400&&d.c.zqaa.tr==='ş'.repeat(80)}));
+ ok('L5 aynı paylaşım linki iki kez eklenmez',await E(()=>{const n0=lists().length,code=shareCode({name:'Ğ liste',ids:WORDS.slice(10,15).map(w=>w.id)});for(let i=0;i<2;i++){inShare=parseShare(code);const bt=document.createElement('button');bt.dataset.act='shareadd';document.body.appendChild(bt);bt.click();bt.remove()}return lists().length===n0+1}));
+ ok('L6 bayraksız özel kelime sıfırlamada sızmaz',await E(()=>{const n0=WORDS.length;S.cw={qq1:{id:'qq1',word:'qq1',tr:'t',en:'a qq1 b',entr:''}};reloadCustom();const a=!!byId.qq1;S=StorageService.reset();reloadCustom();return a&&!byId.qq1&&WORDS.length===n0}));
+ ok('L hata yok',p.errs.length===0,p.errs);await ctx.close()};
+// ---------- P: performans / uç durum (eşikler CI için cömert) ----------
+T.perf=async b=>{const {ctx,p}=await fresh(b,'Ç'.repeat(40));const E=(f,a)=>p.evaluate(f,a);const W=()=>E(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1);
+ const ms=f=>`(()=>{const t=performance.now();(${f})();document.body.offsetHeight;return performance.now()-t})()`;
+ const a=await E(`(()=>{WORDS.forEach(w=>{if(hasData(w)){const q=PW(w.id);q.status='learned';q.mastery=3;q.seen=4;q.ok=4;q.step=3;q.due=Date.now()+9e8;q.learnedAt=Date.now()}});save();
+  const t1=${ms("()=>{ensureActive();go('home')}")},t2=${ms("()=>go('list')")};let st=0;try{startSession('flash');startSession('review');go('smenu')}catch(e){st=e.message}
+  return{t1,t2,st,set:setIds().length,home:(go('home'),/Tüm kelimeleri öğrendin/.test(document.body.innerText))}})()`);
+ ok('P1 1288 öğrenilmiş kelime: ana sayfa/oturum çökmez, set boş, mesaj doğru',a.st===0&&a.set===0&&a.home,a);
+ ok('P2 1288 öğrenilmiş: ana sayfa <500ms, liste <1500ms',a.t1<500&&a.t2<1500,a);
+ const sz=await E(()=>{const raw=localStorage.getItem(curP().key),o=JSON.parse(raw),k=Object.keys(o.progress)[0];bootProfile();const q=S.progress[k];return{len:raw.length,slim:!('bad' in o.progress[k])&&!('isHard' in o.progress[k]),back:q.bad===0&&q.isHard===false&&q.hardOk===0&&q.status==='learned'}});
+ ok('P3 depo varsayılan alanları yazmaz, yüklemede geri gelir, tam profil <220KB',sz.slim&&sz.back&&sz.len<220000,sz);
+ const t=await E(`(()=>{const base=TEXTS[0].paragraphs;S.custom=[];for(let k=0;k<60;k++)S.custom.push({id:'c'+k,title:'M'.repeat(k?20:150),date:'2026-10-'+String(k%28+1).padStart(2,'0'),cat:'gunluk',paragraphs:base.concat(TEXTS[k%TEXTS.length].paragraphs)});save();
+  const t1=${ms("()=>go('texts')")};txSort='fit';const t2=${ms("()=>go('texts')")};txSort='new';
+  const tx=S.custom[1],id=txToks(tx).uniq.find(i=>hasData(byId[i])&&P(i).status==='learned');const s0=txStats(tx).l;PW(id).status='active';const s1=txStats(tx).l;PW(id).status='learned';
+  return{t1,t2,inv:s1<s0,n:document.querySelectorAll('[data-act=opentx]').length}})()`);
+ ok('P4 60+ metin listesi <800ms, sıralama <800ms',t.t1<800&&t.t2<800,t);ok('P5 metin önbelleği ilerleme değişince güncel',t.inv&&t.n>=60,t);ok('P5b uzun başlık yatay taşma yapmaz',await W());
+ const big=await E(`(()=>{go('settings');$('#ptt').value='B'.repeat(300);let s='';let i=0;while(s.length<20000){s+=WORDS[(i*7)%WORDS.length].word+(i%12===11?'. ':' ');i++}$('#ptx').value=s;
+  const t=${ms("()=>document.querySelector('[data-act=addplain]').click()")};const tx=getText(curText);return{t,view,np:tx.paragraphs.length,max:Math.max(...tx.paragraphs.map(x=>x.length)),join:tx.paragraphs.join(' ').replace(/\s+/g,' ')===s.trim().replace(/\s+/g,' ')}})()`);
+ ok('P6 20 bin karakterlik metin <1500ms açılır, parçalanır, içerik kaybolmaz',big.view==='text'&&big.t<1500&&big.np>10&&big.max<=2000&&big.join,big);ok('P6b uzun metin/başlık taşma yapmaz',await W());
+ await E(()=>{filter='';go('list')});await p.type('#q','abou',{delay:20});await p.waitForTimeout(400);
+ const q=await E(()=>({f:document.activeElement&&document.activeElement.id,n:document.querySelectorAll('#wl .it').length,c:$('#wln').textContent,all:WORDS.filter(w=>w.word.toLowerCase().includes('abou')||(w.tr||'').toLowerCase().includes('abou')).length}));
+ ok('P7 arama gecikmeli süzer, odak kaybolmaz',q.f==='q'&&q.n===q.all&&q.n>0&&q.c===q.all+' kelime',q);
+ const ax=await E(()=>{const bad=[];for(const v of ['home','list','hard','settings','texts','smenu','profiles','badges']){go(v);document.querySelectorAll('#app button,nav button').forEach(b=>{if(!b.offsetParent)return;const t=(b.getAttribute('aria-label')||b.textContent||'').trim();if(!/[0-9A-Za-zÇĞİÖŞÜçğıöşü]/.test(t))bad.push(v+':'+(b.dataset.act||b.dataset.nav))})}go('text',{curText:allTexts()[0].id});return{bad,lang:document.documentElement.lang,en:!!document.querySelector('.tx p[lang=en]'),fv:[...document.styleSheets].some(s=>[...s.cssRules].some(r=>/focus-visible/.test(r.selectorText||'')))}});
+ ok('P8 erişilebilirlik: adsız düğme yok, lang tr/en, odak halkası',!ax.bad.length&&ax.lang==='tr'&&ax.en&&ax.fv,ax);
+ for(let i=0;i<30;i++)await p.click(`nav button >> nth=${i%5}`,{force:true,noWaitAfter:true});
+ await ctx.setOffline(true);const off=await E(async()=>{const r=[];for(const v of ['home','list','hard','settings','texts','text','twords','smenu']){try{go(v,{curText:allTexts()[0].id});await new Promise(s=>setTimeout(s,80))}catch(e){r.push(v+':'+e.message)}}return r});
+ ok('P9 hızlı sekme geçişi ve çevrimdışı tüm sekmeler hatasız',!off.length&&p.errs.length===0,{off,e:p.errs});await ctx.close()};
 (async()=>{const only=process.argv[2];const b=await chromium.launch();for(const k of Object.keys(T)){if(only&&!only.split(',').includes(k))continue;console.log('▶',k);try{await T[k](b)}catch(e){fail++;fails.push(k+': '+e.message.split('\n')[0]);console.log('  ✗ HATA',e.message.split('\n')[0])}}
  await b.close();srv.close();console.log(`\n${pass} geçti, ${fail} kaldı`);if(fail){console.log('Kalanlar:',fails.join(' | '));process.exit(1)}})();

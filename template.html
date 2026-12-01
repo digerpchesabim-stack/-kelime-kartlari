@@ -9,12 +9,13 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f3f0ea;--card:#fffdfa;--ink:#23262f;--mute:#7a7f8c;--line:#e8e3da;--red:#e07a68;--red-soft:#fcebe6;--ok:#4f9b86;--ok-soft:#e2f1ec;--bad:#cf6457;--bad-soft:#fbe5e1;--blue:#6f80d0;--blue-soft:#e8ebfa;--amber:#c99530;--amber-soft:#fbf1da;--shadow:0 1px 2px rgba(40,30,20,.05),0 8px 24px rgba(40,30,20,.07)}
-@media (prefers-color-scheme:dark){:root{--bg:#14151a;--card:#1e2027;--ink:#ecebe8;--mute:#9a9ea9;--line:#2c2f38;--red:#ee8e7c;--red-soft:#39282a;--ok:#6fc0a8;--ok-soft:#1d3530;--bad:#ef8174;--bad-soft:#3a2522;--blue:#93a3f0;--blue-soft:#262a45;--amber:#e3b455;--amber-soft:#3b3220;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35)}}
+:root{--red-t:#a94937;--ok-t:#2a7260;--amber-t:#8a6414;--blue-t:#4a5bb0;--on-red:#fff;--bg:#f3f0ea;--card:#fffdfa;--ink:#23262f;--mute:#60656f;--line:#e8e3da;--red:#e07a68;--red-soft:#fcebe6;--ok:#4f9b86;--ok-soft:#e2f1ec;--bad:#cf6457;--bad-soft:#fbe5e1;--blue:#6f80d0;--blue-soft:#e8ebfa;--amber:#c99530;--amber-soft:#fbf1da;--shadow:0 1px 2px rgba(40,30,20,.05),0 8px 24px rgba(40,30,20,.07)}
+@media (prefers-color-scheme:dark){:root{--red-t:#ee8e7c;--ok-t:#6fc0a8;--amber-t:#e3b455;--blue-t:#93a3f0;--on-red:#1a1b20;--bg:#14151a;--card:#1e2027;--ink:#ecebe8;--mute:#9a9ea9;--line:#2c2f38;--red:#ee8e7c;--red-soft:#39282a;--ok:#6fc0a8;--ok-soft:#1d3530;--bad:#ef8174;--bad-soft:#3a2522;--blue:#93a3f0;--blue-soft:#262a45;--amber:#e3b455;--amber-soft:#3b3220;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.5 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #root{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
-main{flex:1;padding:22px 18px 110px}
+main{flex:1;padding:22px 18px 110px;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.list .it:focus-visible,.card:focus-visible{outline-offset:-3px}
 h1{font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.025em;margin:2px 0 16px}h2{font-size:21px;font-weight:800;letter-spacing:-.015em;margin:20px 0 8px}
 .eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
 .card{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:20px;margin-bottom:14px}
@@ -26,8 +27,9 @@ h1{font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.025em;margin
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat{text-align:center}.stat b{display:block;font-size:30px;font-weight:800;color:var(--ink);line-height:1.1}
 .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#ee9a8a,#e07a68);border-radius:6px}
-.badge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--red-soft);color:var(--red);font-weight:700}
-.badge.ok{background:var(--ok-soft);color:var(--ok)}.badge.mute{background:var(--line);color:var(--mute)}.badge.hard{background:var(--amber-soft);color:var(--amber)}
+.badge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--red-soft);color:var(--red-t);font-weight:700}
+.badge.ok{background:var(--ok-soft);color:var(--ok-t)}.badge.mute{background:var(--line);color:var(--mute)}.badge.hard{background:var(--amber-soft);color:var(--amber-t)}
+button.badge,.lgb{position:relative}button.badge::after,.lgb::after{content:'';position:absolute;inset:-9px -4px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(40,30,20,.06);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:10}
 nav .in{display:flex;width:100%;max-width:560px;padding:8px 6px 6px}nav button{flex:1;background:none;border:0;padding:2px 0;color:var(--mute);font:700 12px inherit;font-family:inherit}
 nav .pill{display:grid;place-items:center;width:60px;height:34px;border-radius:17px;margin:0 auto 3px;transition:background .15s}
@@ -52,19 +54,19 @@ nav button.on{color:var(--red)}nav button.on .pill{background:var(--red-soft)}na
 .q{font-size:23px;line-height:1.55;margin:6px 0 4px}.q u{display:inline-block;min-width:80px;border-bottom:3px solid var(--red);text-decoration:none;color:var(--red);text-align:center;font-weight:800}
 .mt{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mt .btn{padding:16px 8px;font-size:15px}
 .mt .btn.sel{outline:3px solid var(--blue)}.mt .btn.done{visibility:hidden}.mt .btn.shake{background:var(--bad-soft)}
-.list .it{display:flex;align-items:center;gap:10px;padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.list .it{display:flex;align-items:center;gap:10px;padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 52px}
 .list .it:last-child{border:0}.list .it .n{font-weight:700}
 input[type=search],input[type=text],select{width:100%;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:12px}
 .hdr{display:flex;align-items:center;gap:8px;margin-bottom:14px}.hdr b{font-size:21px;font-weight:800}.hdr .back{background:var(--card);border:0;border-radius:50%;width:42px;height:42px;font-size:22px;color:var(--ink);box-shadow:var(--shadow)}
 .toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#2b2d35;color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;font-weight:600;z-index:30}
 .center{text-align:center}.big{font-size:54px}.tiny{font-size:12px}
-.tx p{font-size:20px;line-height:1.85;margin:0 0 14px}.tx p.trp{font-size:15px;line-height:1.55;color:var(--mute);margin:-6px 0 14px;padding-left:10px;border-left:3px solid var(--line)}
+.tx p{font-size:20px;line-height:1.85;margin:0 0 14px;content-visibility:auto;contain-intrinsic-size:auto 220px}.tx p.trp{font-size:15px;line-height:1.55;color:var(--mute);margin:-6px 0 14px;padding-left:10px;border-left:3px solid var(--line)}
 .tk{cursor:pointer;border-radius:5px;padding:0 1px}.tk.l{background:var(--ok-soft)}.tk.a{background:var(--red-soft)}.av{display:inline-grid;place-items:center;border-radius:50%;background:var(--red-soft);overflow:hidden;flex:none;line-height:1}.av img{width:100%;height:100%;object-fit:cover}.avb{border:0;background:none;padding:0;cursor:pointer}
 .emg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 0}.emb{border:2px solid transparent;background:var(--card);border-radius:18px;font-size:32px;padding:10px 0;box-shadow:var(--shadow)}.emb.on{border-color:var(--red);background:var(--red-soft)}
 .chs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin-bottom:8px;scrollbar-width:none}.chs::-webkit-scrollbar{display:none}.upd{position:fixed;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));z-index:60;background:var(--ink);color:var(--card);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);font-weight:700}.upd span{flex:1}.upd button{border:0;border-radius:12px;padding:9px 14px;background:var(--red);color:#fff;font:800 14px inherit;font-family:inherit}
 @media print{nav,.no-print,#sheet,.toast,.upd{display:none!important}body{background:#fff!important}main{padding-bottom:0!important}.card{box-shadow:none!important;border:1px solid #ddd;break-inside:avoid}}
 .tk.rd{background:var(--blue-soft);border-radius:4px}.tk.rw{background:var(--red);color:#fff;border-radius:4px}
-.ch{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;font:700 14px inherit;font-family:inherit}.ch.on{background:var(--red);border-color:var(--red);color:#fff}
+.ch{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;font:700 14px inherit;font-family:inherit}.ch.on{background:var(--red-t);border-color:var(--red-t);color:var(--on-red)}.ch{min-height:40px}
 .lgb{border:0;border-radius:10px;padding:6px 12px;font:700 13px inherit;font-family:inherit;color:var(--ink)}
 .lg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;font-size:12px;font-weight:600}.lg span{padding:3px 10px;border-radius:8px}
 .sbg{position:fixed;inset:0;background:rgba(20,15,10,.4);z-index:20}
@@ -74,7 +76,7 @@ input[type=search],input[type=text],select{width:100%;padding:14px 16px;border-r
 </head>
 <body>
 <div id="sheet"></div><div id="root"><main id="app"></main>
-<nav><div class="in"></div></nav></div>
+<nav aria-label="Ana menü"><div class="in"></div></nav></div>
 <script>
 /* ===== DATA ===== */
 const WORDS = /*WORDS_JSON*/;
@@ -82,15 +84,32 @@ const TEXTS = /*TEXTS_JSON*/;
 /* ===== StorageService ===== */
 const StorageService=(()=>{let K=null;let mem=null;
  const base=()=>({v:1,progress:{},settings:{activeSize:10},stats:{last:'',streak:0,today:{d:'',n:0}}});
- return{use(k){K=k;mem=null},base,load(){if(!K)return base();try{const s=localStorage.getItem(K);if(s){const o=JSON.parse(s);if(o&&o.v===1)return o}}catch(e){}return mem||base()},
-  save(st){if(!K)return;mem=st;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}},
+ return{use(k){K=k;mem=null},base,load(){if(!K)return base();try{const s=localStorage.getItem(K);if(s){const o=JSON.parse(s);if(o&&o.v===1)return sanitizeState(o)}}catch(e){}return mem||base()},
+  save(st){if(!K)return;mem=st;try{localStorage.setItem(K,JSON.stringify(st,slimRep))}catch(e){storeErr(e)}},
   reset(){mem=null;try{if(K)localStorage.removeItem(K)}catch(e){}return base()},drop(k){try{localStorage.removeItem(k)}catch(e){}}}})();
+/* depoda varsayılan (0/false) ilerleme alanlarını yazma: sanitizeState yüklemede geri doldurur (~%20 daha küçük kayıt) */
+const SLIM0=new Set(['mastery','seen','ok','bad','hardOk','wr','lapses','step']);
+function slimRep(k,v){if(k!=='progress'||!this||this.v!==1||!v||typeof v!=='object')return v;const o={};for(const id in v){const p=v[id];if(!p||typeof p!=='object'){o[id]=p;continue}const q={};let n=0;for(const f in p){const x=p[f];if((x===0&&SLIM0.has(f))||(f==='isHard'&&x===false))continue;q[f]=x;n++}if(n===1&&q.status==='unseen')continue;o[id]=q}return o}
+function storeErr(e){const q=e&&(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014);const n=Date.now();if(n-(storeErr.t||0)<5000)return;storeErr.t=n;try{toast(q?'Depolama alanı dolu: ilerleme kaydedilemedi. Yedek alıp eski metinleri sil.':'İlerleme kaydedilemedi')}catch(x){}}
+/* yedek/depo şema doğrulaması: bilinmeyen alanları atar, eksikleri varsayılanla doldurur */
+function sanitizeState(o){const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x),num=(x,d)=>typeof x==='number'&&isFinite(x)?x:d,str=(x,d)=>typeof x==='string'?x:d,obj=x=>isO(x)?x:{},arr=x=>Array.isArray(x)?x:[];
+ if(!isO(o))throw new Error('state');const b=StorageService.base(),st={v:1};
+ st.progress={};const ST=['unseen','active','learned'];Object.keys(obj(o.progress)).forEach(k=>{const p=o.progress[k];if(!isO(p))return;const q=Object.assign({},p);q.status=ST.includes(p.status)?p.status:'unseen';['mastery','seen','ok','bad','hardOk'].forEach(f=>q[f]=Math.max(0,num(p[f],0)));q.mastery=Math.min(3,Math.floor(q.mastery));q.isHard=!!p.isHard;if('due' in p&&typeof p.due!=='number')delete q.due;st.progress[k]=q});
+ const si=obj(o.settings),se={activeSize:num(si.activeSize,10)};[['goal','n'],['fs','n'],['rate','n'],['dir','s'],['sound','b'],['simple','b'],['hideLearned','b']].forEach(([f,t])=>{if(!(f in si))return;const v=si[f];if(t==='n'&&typeof v==='number'&&isFinite(v))se[f]=v;else if(t==='s'&&typeof v==='string')se[f]=v.slice(0,8);else if(t==='b')se[f]=!!v});if(se.rate!==undefined)se.rate=Math.min(2,Math.max(.3,se.rate));st.settings=se;
+ const ss=obj(o.stats),td=obj(ss.today);st.stats={last:str(ss.last,''),streak:num(ss.streak,0),today:{d:str(td.d,''),n:num(td.n,0)}};if(isO(ss.hist)){st.stats.hist={};Object.keys(ss.hist).forEach(k=>{if(typeof ss.hist[k]==='number')st.stats.hist[k]=ss.hist[k]})}
+ if('lists' in o)st.lists=arr(o.lists).filter(l=>isO(l)&&l.id!=null).map(l=>({id:String(l.id).slice(0,40),name:String(l.name==null?'Liste':l.name).slice(0,60),ids:arr(l.ids).filter(x=>typeof x==='string')}));
+ if(isO(o.cw)){st.cw={};Object.keys(o.cw).forEach(k=>{const w=o.cw[k];if(!isO(w)||typeof w.id!=='string'||!w.id)return;const c=Object.assign({},w);['word','tr','en','entr','ipa','pos','src','ctx','tip'].forEach(f=>{if(f in c)c[f]=c[f]==null?'':String(c[f])});if(!c.word)c.word=c.id;st.cw[k]=c})}
+ ['dict','ext','read','nomore','ptr','ipa'].forEach(f=>{if(isO(o[f]))st[f]=o[f]});
+ ['online','custom'].forEach(f=>{if(Array.isArray(o[f]))st[f]=o[f].filter(t=>isO(t)&&t.id!=null&&Array.isArray(t.paragraphs)).map(t=>Object.assign({},t,{id:String(t.id),title:String(t.title==null?'':t.title),paragraphs:t.paragraphs.map(x=>String(x==null?'':x))}))});
+ ['order','cats'].forEach(f=>{if(Array.isArray(o[f]))st[f]=o[f].filter(x=>typeof x==='string'||Array.isArray(x))});
+ ['mig','lastFetch','lastTry','sortOff'].forEach(f=>{if(typeof o[f]==='number')st[f]=o[f]});
+ return st}
 let S=StorageService.base();
 const save=()=>StorageService.save(S);
 /* ===== profiles ===== */
 const LEGACY='kelime_state_v1';
-const PS=(()=>{const K='kelime_profiles_v1';let m={v:1,active:null,list:[]};try{const s=localStorage.getItem(K);if(s){const o=JSON.parse(s);if(o&&o.v===1&&Array.isArray(o.list))m=o}}catch(e){}
- return{m:()=>m,save(){try{localStorage.setItem(K,JSON.stringify(m))}catch(e){}}}})();
+const PS=(()=>{const K='kelime_profiles_v1';let m={v:1,active:null,list:[]};try{const s=localStorage.getItem(K);if(s){const o=JSON.parse(s);if(o&&o.v===1&&Array.isArray(o.list)){o.list=o.list.filter(x=>x&&typeof x.id==='string'&&typeof x.key==='string').map(x=>Object.assign(x,{name:String(x.name==null?'Ben':x.name).slice(0,24)}));if(!o.list.some(x=>x.id===o.active))o.active=o.list[0]?o.list[0].id:null;m=o}}}catch(e){}
+ return{m:()=>m,save(){try{localStorage.setItem(K,JSON.stringify(m))}catch(e){storeErr(e)}}}})();
 const curP=()=>PS.m().list.find(x=>x.id===PS.m().active)||null;
 function bootProfile(){const p=curP();if(p){StorageService.use(p.key);S=StorageService.load()}else{StorageService.use(null);S=StorageService.base()}}
 function mkProfile(name,av){const m=PS.m(),id='p'+Date.now().toString(36);let legacy=false;try{legacy=localStorage.getItem(LEGACY)!==null}catch(e){}
@@ -110,7 +129,7 @@ function sfx(k){if(S.settings&&S.settings.sound===false)return;
  else if(k==='done'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.24,'sine',.17))}}
 /* ===== helpers ===== */
 const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',texts:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',cards:'<rect x="3" y="6" width="14" height="14" rx="3"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',fire:'<path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7-1 2-2 3-3 3 0-3-1-6-4-8 0 4-4 6-4 12 0 4 3 7 7 7z"/>'};
-const ic=(n,c)=>`<svg class="ico ${c||''}" viewBox="0 0 24 24">${IC[n]}</svg>`;
+const ic=(n,c)=>`<svg class="ico ${c||''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[n]}</svg>`;
 document.querySelector('nav .in').innerHTML=[['home','Ana'],['list','Kelimeler'],['texts','Metin'],['hard','Listeler'],['settings','Ayarlar']].map(([k,l])=>`<button data-nav="${k}"><span class="pill">${ic(k==='hard'?'star':k==='settings'?'cog':k)}</span>${l}</button>`).join('');
 
 const $=s=>document.querySelector(s);const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -123,9 +142,17 @@ const P=id=>S.progress[id]||{status:'unseen',mastery:0,isHard:false,seen:0,ok:0,
 const PW=id=>S.progress[id]||(S.progress[id]={status:'unseen',mastery:0,isHard:false,seen:0,ok:0,bad:0,hardOk:0});
 const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>dkey(new Date());
+const dAgo=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
+const streakNow=()=>{const l=S.stats.last;return(l===today()||l===dkey(dAgo(1)))?S.stats.streak:0};
 function showUpd(){if(document.getElementById('upd'))return;const d=document.createElement('div');d.id='upd';d.className='upd';d.innerHTML='<span>Yeni sürüm hazır</span><button onclick="location.reload()">Yenile</button>';document.body.appendChild(d)}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1600)}
-function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* ===== TTS: güvenli seslendirme, ses seçimi (en-GB > en-US > en-*) ===== */
+const ttsOk=()=>typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';let ttsV=null;
+function ttsVoice(){if(ttsV||!ttsOk())return ttsV;let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}const en=vs.filter(v=>/^en([-_]|$)/i.test(v.lang||'')),f=l=>en.find(v=>v.lang.replace('_','-').toLowerCase()===l);ttsV=f('en-gb')||f('en-us')||en[0]||null;return ttsV}
+let ttsRdy=false;if(ttsOk())try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',()=>{ttsRdy=true;ttsV=null})}catch(e){}
+function ttsWait(cb){if(!ttsOk())return;let n=0;try{n=(speechSynthesis.getVoices()||[]).length}catch(e){}if(n||ttsRdy||performance.now()>4000)return cb();let done=false;const go1=()=>{if(done)return;done=true;try{speechSynthesis.removeEventListener('voiceschanged',go1)}catch(e){}cb()};try{speechSynthesis.addEventListener('voiceschanged',go1)}catch(e){}setTimeout(go1,1200)}
+function mkU(t,rate){const u=new SpeechSynthesisUtterance(t),v=ttsVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=rate||.9;return u}
+function speak(t){if(!ttsOk()||!t)return;ttsWait(()=>{try{speechSynthesis.cancel();speechSynthesis.speak(mkU(String(t),.9))}catch(e){}})}
 /* ===== logic ===== */
 const activeIds=()=>WORDS.filter(w=>hasData(w)&&P(w.id).status==='active').map(w=>w.id);
 const setIds=()=>WORDS.filter(w=>hasData(w)&&P(w.id).status==='active'&&P(w.id).via!=='list').map(w=>w.id);
@@ -135,14 +162,14 @@ function orderIds(){const o=S.order||[],have=new Set(o);const add=WORDS.map(w=>w
 function migrate(){if(!curP()||(S.mig||0)>=2)return;S.mig=2;for(const id in S.progress){const p=S.progress[id],w=byId[id];if(p.status==='unseen'&&w&&hasData(w)&&(p.ok||0)>0){p.status='active';p.via='list';p.mastery=Math.min(3,Math.max(0,(p.ok||0)-(p.bad||0)));if(p.mastery>=3)learn(id)}}save()}
 function ensureActive(){migrate();let n=setIds().length;for(const w of orderIds().map(i=>byId[i]).filter(Boolean)){if(n>=S.settings.activeSize)break;if(hasData(w)&&P(w.id).status==='unseen'){const p=PW(w.id);p.status='active';p.mastery=0;n++}}save()}
 function bumpDay(){const t=today(),st=S.stats;st.hist=st.hist||{};st.hist[t]=(st.hist[t]||0)+1;const hk=Object.keys(st.hist).sort();while(hk.length>40)delete st.hist[hk.shift()];if(st.today.d!==t)st.today={d:t,n:0};st.today.n++;
- if(st.last!==t){const y=dkey(new Date(Date.now()-864e5));st.streak=(st.last===y)?st.streak+1:1;st.last=t}}
+ if(st.last!==t){const y=dkey(dAgo(1));st.streak=(st.last===y)?st.streak+1:1;st.last=t}}
 const SRI=[0,1,2,4,7,15,30];
 const dueOf=p=>p.status==='learned'?(p.due||((p.learnedAt||0)+2*864e5)):Infinity;
 const dueIds=()=>WORDS.filter(w=>hasData(w)&&dueOf(P(w.id))<=Date.now()).map(w=>w.id);
 function learn(id){const p=PW(id);if(!p.due||p.due<Date.now()){p.step=Math.max(p.step||0,2);p.due=Date.now()+SRI[p.step]*864e5}p.status='learned';p.mastery=3;p.learnedAt=Date.now();ensureActive()}
 function grade(id,ok,hardMode){const p=PW(id),w=byId[id];p.seen++;bumpDay();
  if(p.status==='unseen'&&w&&hasData(w)){p.status='active';p.mastery=0;p.via=p.via||'list'}
- p.step=ok?Math.min(6,(p.step||0)+1):0;p.due=Date.now()+SRI[p.step]*864e5;
+ if(!(ok&&p.status==='learned'&&dueOf(p)>Date.now())){p.step=ok?Math.min(6,(p.step||0)+1):0;p.due=Date.now()+SRI[p.step]*864e5}
  if(ok){p.ok++;if(p.isHard){p.hardOk=(p.hardOk||0)+1;if(p.hardOk>=3){p.isHard=false;p.hardOk=0;p.wr=0}}
   if(p.status==='active'){p.mastery=Math.min(3,p.mastery+1);if(p.mastery>=3)learn(id)}}
  else{p.bad++;p.hardOk=0;p.wr=(p.wr||0)+1;if(p.wr>=2)p.isHard=true;
@@ -152,9 +179,9 @@ function grade(id,ok,hardMode){const p=PW(id),w=byId[id];p.seen++;bumpDay();
 /* ===== views ===== */
 let view='home',detailFrom='list',session=null,detailId=null,filter='',navTab='home';
 const app=()=>$('#app');
-function go(v,extra){view=v;try{speechSynthesis.cancel()}catch(e){}if(['home','list','hard','settings','texts'].includes(v))navTab=v;if(['text','cats','twords'].includes(v))navTab='texts';if(['smenu','badges','profiles','welcome'].includes(v))navTab='home';if(v==='lst')navTab='hard';if(v==='texts')setTimeout(()=>refreshOnline(false),60);Object.assign(window,extra||{});render();window.scrollTo(0,0)}
+function go(v,extra){view=v;window._spk=0;try{speechSynthesis.cancel()}catch(e){}if(['home','list','hard','settings','texts'].includes(v))navTab=v;if(['text','cats','twords'].includes(v))navTab='texts';if(['smenu','badges','profiles','welcome'].includes(v))navTab='home';if(v==='lst')navTab='hard';if(v==='texts')setTimeout(()=>refreshOnline(false),60);Object.assign(window,extra||{});render();window.scrollTo(0,0)}
 function applyFs(){const f=(S&&S.settings&&(S.settings.fs||(S.settings.simple?1.15:0)))||1,z=f===1?'':String(f);['#app','#sheet'].forEach(s=>{const e=document.querySelector(s);if(e)e.style.zoom=z})}
-function render(){applyFs();if(view!=='text'&&window._spk)stopSpeak();const nv=document.querySelector('nav');if(nv)nv.style.display=view==='welcome'?'none':'';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===navTab));
+function render(){applyFs();if(view!=='text'&&window._spk)stopSpeak();const nv=document.querySelector('nav');if(nv)nv.style.display=view==='welcome'?'none':'';document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.nav===navTab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  ({home:vHome,list:vList,hard:vHard,settings:vSettings,detail:vDetail,study:vStudy,end:vEnd,texts:vTexts,text:vText,smenu:vSMenu,badges:vBadges,welcome:vWelcome,profiles:vProfiles,cats:vCats,twords:vTWords,lst:vLst,sort:vSort,report:vReport,share:vShare})[view]();}
 function bar(pct){return `<div class="bar"><i style="width:${pct}%"></i></div>`}
 const BADGES=[
@@ -165,9 +192,9 @@ const BADGES=[
  ['📖','İlk metin','Bir metni okundu işaretle',()=>Object.keys(S.read||{}).length>=1],['📚','5 metin','5 metin oku',()=>Object.keys(S.read||{}).length>=5]];
 const totalSeen=()=>Object.values(S.progress).reduce((a,p)=>a+(p.seen||0),0);
 const badgeCount=()=>BADGES.filter(b=>b[3]()).length;
-function vBadges(){app().innerHTML=`<div class="hdr"><button class="back" data-nav="home">‹</button></div><h1>Rozetler</h1><p class="mute" style="margin-top:-8px">${badgeCount()}/${BADGES.length} kazanıldı</p>
+function vBadges(){app().innerHTML=`<div class="hdr"><button class="back" aria-label="Geri" data-nav="home">‹</button></div><h1>Rozetler</h1><p class="mute" style="margin-top:-8px">${badgeCount()}/${BADGES.length} kazanıldı</p>
  <div class="grid2">${BADGES.map(b=>{const on=b[3]();return`<div class="card center" style="margin:0;${on?'':'opacity:.45'}"><div style="font-size:40px;${on?'':'filter:grayscale(1)'}">${b[0]}</div><b>${b[1]}</b><div class="mute tiny">${b[2]}</div></div>`}).join('')}</div>`}
-function weekChart(){const h=S.stats.hist||{},days=[];for(let i=6;i>=0;i--){const d=new Date(Date.now()-i*864e5);days.push({k:dkey(d),l:['Pz','Pt','Sa','Ça','Pe','Cu','Ct'][d.getUTCDay()]})}
+function weekChart(){const h=S.stats.hist||{},days=[];for(let i=6;i>=0;i--){const d=dAgo(i);days.push({k:dkey(d),l:['Pz','Pt','Sa','Ça','Pe','Cu','Ct'][d.getDay()]})}
  const mx=Math.max(1,...days.map(d=>h[d.k]||0));
  return`<div class="card"><div class="row"><b class="grow">Son 7 gün</b><span class="mute tiny">toplam ${days.reduce((a,d)=>a+(h[d.k]||0),0)} tekrar</span></div>
  <div style="display:flex;gap:8px;align-items:flex-end;height:84px;margin-top:12px">${days.map((d,i)=>{const n=h[d.k]||0;return`<div style="flex:1;text-align:center"><div style="height:${Math.max(4,Math.round(n/mx*60))}px;border-radius:8px;background:${i===6?'var(--red)':'var(--red-soft)'}"></div><div class="mute tiny" style="margin-top:4px">${d.l}</div></div>`}).join('')}</div></div>`}
@@ -176,16 +203,16 @@ const EMO=['🦊','🐼','🐨','🐯','🦁','🐸','🐵','🐰','🐱','🐶'
 const avH=(av,sz)=>`<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.55)}px">${av&&av.t==='i'?`<img src="${esc(av.v)}" alt="">`:esc((av&&av.v)||'🦊')}</span>`;
 let wel={mode:'new',name:'',av:{t:'e',v:'🦊'},id:null};
 function vWelcome(){const first=!PS.m().list.length;
- app().innerHTML=`${first?'':'<div class="hdr"><button class="back" data-act="goprof">‹</button></div>'}<div class="center" style="margin:${first?'26px':'0'} 0 14px">${avH(wel.av,104)}</div>
+ app().innerHTML=`${first?'':'<div class="hdr"><button class="back" aria-label="Geri" data-act="goprof">‹</button></div>'}<div class="center" style="margin:${first?'26px':'0'} 0 14px">${avH(wel.av,104)}</div>
  <h1 class="center">${first?'Hoş geldin':wel.mode==='edit'?'Profili düzenle':'Yeni profil'}</h1>${first?'<p class="mute center" style="margin-top:-8px">Kendine bir isim ve avatar seç.</p>':''}
- <input id="pn" type="text" maxlength="24" placeholder="Adın" value="${esc(wel.name)}" style="font-size:20px;text-align:center;font-weight:700">
- <div class="emg">${EMO.map(e=>`<button class="emb ${wel.av.t==='e'&&wel.av.v===e?'on':''}" data-act="pickav" data-e="${e}">${e}</button>`).join('')}</div>
+ <input id="pn" type="text" aria-label="Profil adı" maxlength="24" placeholder="Adın" value="${esc(wel.name)}" style="font-size:20px;text-align:center;font-weight:700">
+ <div class="emg">${EMO.map(e=>`<button class="emb ${wel.av.t==='e'&&wel.av.v===e?'on':''}" data-act="pickav" data-e="${e}" aria-label="Avatar ${e}" aria-pressed="${wel.av.t==='e'&&wel.av.v===e}">${e}</button>`).join('')}</div>
  <button class="btn ghost" data-act="pickimg" style="margin:14px 0">🖼 Galeriden fotoğraf seç</button><input type="file" id="pf" accept="image/*" hidden>
  <button class="btn primary" data-act="saveprof">${first?'Başla':'Kaydet'}</button>`;
  $('#pn').oninput=e=>{wel.name=e.target.value};
  $('#pf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);wel.av={t:'i',v:c.toDataURL('image/jpeg',.8)};render()};im.onerror=()=>toast('Fotoğraf okunamadı');im.src=r.result};r.readAsDataURL(f)}}
 function vProfiles(){const m=PS.m();
- app().innerHTML=`<div class="hdr"><button class="back" data-nav="home">‹</button></div><h1>Profiller</h1>
+ app().innerHTML=`<div class="hdr"><button class="back" aria-label="Geri" data-nav="home">‹</button></div><h1>Profiller</h1>
  ${m.list.map(p=>`<div class="card row" style="padding:14px"><button class="avb row grow" data-act="swp" data-id="${esc(p.id)}" style="text-align:left;gap:14px;color:var(--ink);font:inherit;cursor:pointer">${avH(p.av,52)}<span class="grow"><b style="font-size:19px">${esc(p.name)}</b><br><span class="mute tiny">${p.id===m.active?'aktif profil':'geçmek için dokun'}</span></span></button>
  ${p.id===m.active?'<span class="badge ok">aktif</span>':''}<button class="badge" data-act="editprof" data-id="${esc(p.id)}" style="border:0">Düzenle</button><button class="badge hard" data-act="delp" data-id="${esc(p.id)}" style="border:0">Sil</button></div>`).join('')}
  <button class="btn primary" data-act="newprof" style="margin-top:6px">+ Yeni profil</button>
@@ -196,10 +223,10 @@ function vHome(){ensureActive();const tot=WORDS.length,ready=WORDS.filter(hasDat
  const cp=curP();
  app().innerHTML=`<div class="row" style="margin-bottom:4px"><div class="eyebrow grow">Kelime Kartları</div><button class="avb" data-act="goprof" aria-label="Profil">${avH(cp.av,46)}</button></div><h1>${gr}${cp?`, ${esc(cp.name)}`:''}</h1>
  <div class="hero">${ring(dn/goal,dn+'/'+goal)}<div><b style="font-size:19px;font-weight:800">Bugünkü hedef</b><div class="mute">${dn>=goal?'Hedef tamam, harikasın!':(goal-dn)+' tekrar kaldı'}</div>
- <div class="chips"><span class="chip">${ic('fire').replace('class="ico "','class="ico" style="width:14px;height:14px;vertical-align:-2px;color:var(--red)"')} ${S.stats.streak} gün</span><span class="chip">✓ ${L} öğrenildi</span></div></div></div>
- ${(()=>{const w=wotd();return w?`<div class="card" data-act="detail" data-id="${esc(w.id)}" style="cursor:pointer"><div class="eyebrow">Günün kelimesi</div><div class="row"><div class="grow"><b style="font-size:30px;font-weight:800">${esc(w.word)}</b> <span class="mute">${esc(w.ipa)}</span><div style="color:var(--red);font-weight:800">${esc(w.tr)}</div></div><button class="sp" data-act="wspeak" data-w="${esc(w.word)}" aria-label="Seslendir" style="margin:0">🔊</button></div><div class="mute" style="margin-top:6px">${hl(w)}</div></div>`:''})()}
+ <div class="chips"><span class="chip">${ic('fire').replace('class="ico "','class="ico" style="width:14px;height:14px;vertical-align:-2px;color:var(--red)"')} ${streakNow()} gün</span><span class="chip">✓ ${L} öğrenildi</span></div></div></div>
+ ${(()=>{const w=wotd();return w?`<div class="card" data-act="detail" data-id="${esc(w.id)}" style="cursor:pointer"><div class="eyebrow">Günün kelimesi</div><div class="row"><div class="grow"><b style="font-size:30px;font-weight:800" lang="en">${esc(w.word)}</b> <span class="mute">${esc(w.ipa)}</span><div style="color:var(--red);font-weight:800">${esc(w.tr)}</div></div><button class="sp" data-act="wspeak" data-w="${esc(w.word)}" aria-label="Seslendir" style="margin:0">🔊</button></div><div class="mute" style="margin-top:6px" lang="en">${hl(w)}</div></div>`:''})()}
  ${!S.sortOff&&!learnedIds().length&&!totalSeen()?`<div class="card" style="background:var(--blue-soft)"><b style="font-size:19px">Bildiğin kelimeleri ayıklayalım mı?</b><div class="mute" style="margin:4px 0 12px">Yaklaşık 5 dakikada bildiklerini ayır; sadece bilmediklerini çalış.</div><div class="row" style="gap:8px"><button class="btn primary" data-act="sortgo" style="flex:1">Başla</button><button class="btn ghost" data-act="sortoff" style="flex:1">Sonra</button></div></div>`:''}
- <button class="tile feat t-red" data-act="gostudy"><span class="ib">${ic('cards')}</span><span><b>Kelime Çalış</b><span class="mute">${A.length} kelimelik set${dueN?` · ${dueN} tekrar bekliyor`:''}</span></span></button>
+ <button class="tile feat t-red" data-act="gostudy"><span class="ib">${ic('cards')}</span><span><b>Kelime Çalış</b><span class="mute">${A.length?A.length+' kelimelik set':(L>=ready&&ready?'Tüm kelimeleri öğrendin':'Set boş')}${dueN?` · ${dueN} tekrar bekliyor`:''}</span></span></button>
  <button class="tile feat t-ok" data-nav="texts"><span class="ib">${ic('texts')}</span><span><b>Metin Çalışması</b><span class="mute">${NT} kısa metin · dokun, anlamını gör</span></span></button>
  <div class="grid2"><button class="tile sm t-amber" data-nav="hard"><span class="ib">${ic('star')}</span><span><b>Çalışma listem</b><span class="mute">${H} kelime</span></span></button>
  <button class="tile sm t-blue" data-nav="list"><span class="ib">${ic('list')}</span><span><b>Tüm Kelimeler</b><span class="mute">${ready}/${tot} hazır</span></span></button></div>
@@ -207,30 +234,31 @@ function vHome(){ensureActive();const tot=WORDS.length,ready=WORDS.filter(hasDat
  <button class="btn ghost" data-act="gobadges">🏅 Rozetlerim (${badgeCount()}/${BADGES.length})</button>`}
 let sortSt=null;
 function sortStart(){S.sortOff=1;const q=orderIds().filter(id=>byId[id]&&hasData(byId[id])&&P(id).status==='unseen').slice(0,20);if(!q.length){toast('Ayıklanacak yeni kelime kalmadı');return go('home')}sortSt={q,i:0,hist:[],n:{k:0,u:0,s:0},show:false};save();go('sort')}
+function sortTap(a){const n=Date.now();if(n-(sortTap.t||0)<250)return;sortTap.t=n;sortAct(a)}
 function sortAct(a){const s=sortSt;if(!s||s.i>=s.q.length)return;const id=s.q[s.i],prevP=S.progress[id]?JSON.parse(JSON.stringify(S.progress[id])):null,prevO=S.order.slice();
  if(a==='k'){const p=PW(id),now=Date.now();Object.assign(p,{status:'learned',mastery:3,via:'sort',step:5,due:now+SRI[5]*864e5,learnedAt:now});sfx('ok')}
  else if(a==='u'){S.order=[id].concat(S.order.filter(x=>x!==id));sfx('tap')}else sfx('tap');
  s.hist.push({id,a,prevP,prevO});s.n[a]++;s.i++;s.show=false;save();render()}
-function sortUndo(){const s=sortSt;if(!s||!s.hist.length)return;const h=s.hist.pop();if(h.prevP)S.progress[h.id]=h.prevP;else delete S.progress[h.id];S.order=h.prevO;s.n[h.a]--;s.i--;s.show=false;save();render()}
+function sortUndo(){const s=sortSt;if(!s||!s.hist.length)return;sortTap.t=0;const h=s.hist.pop();if(h.prevP)S.progress[h.id]=h.prevP;else delete S.progress[h.id];S.order=h.prevO;s.n[h.a]--;s.i--;s.show=false;save();render()}
 function vSort(){const s=sortSt;if(!s)return go('home');
- if(s.i>=s.q.length){ensureActive();app().innerHTML=`<div class="hdr"><button class="back" data-act="sortend">‹</button></div><h1>Ayıklama bitti</h1>
+ if(s.i>=s.q.length){ensureActive();app().innerHTML=`<div class="hdr"><button class="back" aria-label="Geri" data-act="sortend">‹</button></div><h1>Ayıklama bitti</h1>
   <div class="card"><div class="row"><b class="grow">Biliyorum</b><span class="badge ok">${s.n.k}</span></div><div class="row" style="margin-top:8px"><b class="grow">Bilmiyorum</b><span class="badge hard">${s.n.u}</span></div><div class="row" style="margin-top:8px"><b class="grow">Atlandı</b><span class="badge mute">${s.n.s}</span></div>
   <div class="mute tiny" style="margin-top:10px">Bildiklerin öğrenildi sayıldı; 2 hafta sonra kontrol tekrarında sorulacak. Bilmediklerin çalışma setine öncelikle girer.</div></div>
   <button class="btn primary" data-act="sortgo" style="margin-bottom:10px">20 kelime daha</button>${s.hist.length?'<button class="btn ghost" data-act="sortundo" style="margin-bottom:10px">↶ Son kararı geri al</button>':''}<button class="btn ghost" data-act="sortend">Bitir</button>`;return}
  const w=byId[s.q[s.i]];
- app().innerHTML=`<div class="hdr"><button class="back" data-act="sortend">‹</button><div class="prog grow">${bar(Math.round(s.i/s.q.length*100))}<span class="mute tiny">${s.i}/${s.q.length}</span></div></div>
+ app().innerHTML=`<div class="hdr"><button class="back" aria-label="Geri" data-act="sortend">‹</button><div class="prog grow">${bar(Math.round(s.i/s.q.length*100))}<span class="mute tiny">${s.i}/${s.q.length}</span></div></div>
  <div class="mute center" style="margin-bottom:8px">Bu kelimenin anlamını biliyor musun? Sağa kaydır: biliyorum · sola: bilmiyorum</div>
- <div class="card fc" id="sortcard" data-act="sortshow" style="touch-action:pan-y;transition:transform .15s"><div class="w">${esc(w.word)}</div><div class="ipa">${esc(w.ipa)}</div><button class="sp" data-act="speak" data-w="${esc(w.word)}" aria-label="Seslendir">🔊</button>
+ <div class="card fc" id="sortcard" data-act="sortshow" style="touch-action:pan-y;transition:transform .15s"><div class="w" lang="en">${esc(w.word)}</div><div class="ipa">${esc(w.ipa)}</div><button class="sp" data-act="speak" data-w="${esc(w.word)}" aria-label="Seslendir">🔊</button>
  ${s.show?`<div class="tr" style="margin-top:12px">${esc(w.tr)}</div>`:'<div class="mute" style="margin-top:14px">Emin değilsen anlamı için dokun</div>'}</div>
  <div class="row" style="gap:8px"><button class="btn bad" data-act="sortu" style="flex:1;white-space:nowrap;padding-left:6px;padding-right:6px">← Bilmiyorum</button><button class="btn ghost" data-act="sorts" style="flex:.55;padding-left:6px;padding-right:6px">Atla</button><button class="btn ok" data-act="sortk" style="flex:1;white-space:nowrap;padding-left:6px;padding-right:6px">Biliyorum →</button></div>
  ${s.hist.length?'<button class="btn ghost" data-act="sortundo" style="margin-top:10px;width:100%">↶ Geri al</button>':''}`;
  const c=$('#sortcard');let x0=null,y0=0,dx=0,dy=0;
- c.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;x0=e.clientX;y0=e.clientY;dx=dy=0;c.style.transition='none'});
+ c.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.isPrimary===false||x0!==null)return;x0=e.clientX;y0=e.clientY;dx=dy=0;c.style.transition='none'});
  c.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;dy=e.clientY-y0;c.style.transform=`translate(${dx}px,${Math.min(0,dy)}px) rotate(${dx/20}deg)`});
- const up=()=>{if(x0===null)return;x0=null;c.style.transition='transform .15s';if(dx>80)return sortAct('k');if(dx<-80)return sortAct('u');if(dy<-90)return sortAct('s');c.style.transform='';if(Math.abs(dx)>8||Math.abs(dy)>8)c.dataset.drag='1'};
+ const up=()=>{if(x0===null)return;x0=null;c.style.transition='transform .15s';if(dx>80)return sortTap('k');if(dx<-80)return sortTap('u');if(dy<-90)return sortTap('s');c.style.transform='';if(Math.abs(dx)>8||Math.abs(dy)>8)c.dataset.drag='1'};
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
 let shareSt=null,inShare=null;
-const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64e=s=>{const u=new TextEncoder().encode(s);let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
 function shareCode(L){const ids=L.ids.filter(id=>byId[id]).slice(0,400),c={};ids.forEach(id=>{const w=byId[id];if(w.custom||w.filled)c[id]={word:w.word,tr:w.tr,en:w.en,entr:w.entr,ipa:w.ipa,pos:w.pos}});return b64e(JSON.stringify({v:1,n:L.name,w:ids,c}))}
 function parseShare(code){try{const o=JSON.parse(b64d(code));if(!o||o.v!==1||!Array.isArray(o.w))return null;const S2=x=>String(x||'').slice(0,300);
@@ -242,9 +270,9 @@ function vShare(){
   <div class="chips">${known.slice(0,30).map(id=>`<span class="chip" style="box-shadow:none;background:var(--bg)">${esc((byId[id]||d.c[id]).word)}</span>`).join('')}${known.length>30?`<span class="mute tiny">+${known.length-30}</span>`:''}</div></div>
   <button class="btn primary" data-act="shareadd" style="margin-bottom:10px">Listeyi ekle</button><button class="btn ghost" data-act="sharenone">Vazgeç</button>`;return}
  const L=shareSt&&getList(shareSt.lid);if(!L)return go('hard');const url=location.origin+location.pathname+'#l='+shareCode(L);
- app().innerHTML=`<div class="hdr"><button class="back" data-act="openl" data-l="${esc(L.id)}">‹</button></div><h1>Listeyi paylaş</h1><p class="mute" style="margin-top:-8px">“${esc(L.name)}” · ${L.ids.length} kelime. Öğrenci linki açınca ya da QR kodu okutunca liste kendi uygulamasına eklenir.</p>
+ app().innerHTML=`<div class="hdr"><button class="back" aria-label="Geri" data-act="openl" data-l="${esc(L.id)}">‹</button></div><h1>Listeyi paylaş</h1><p class="mute" style="margin-top:-8px">“${esc(L.name)}” · ${L.ids.length} kelime. Öğrenci linki açınca ya da QR kodu okutunca liste kendi uygulamasına eklenir.</p>
  <div class="card center"><div id="qr" style="display:inline-block;padding:10px;background:#fff;border-radius:16px;min-height:60px"><span class="mute tiny">QR hazırlanıyor…</span></div></div>
- <input id="shurl" type="text" readonly value="${esc(url)}" style="font-size:12px;margin-bottom:10px">
+ <input id="shurl" type="text" aria-label="Paylaşım bağlantısı" readonly value="${esc(url)}" style="font-size:12px;margin-bottom:10px">
  <div class="grid2"><button class="btn primary" data-act="sharecopy">Linki kopyala</button>${navigator.share?'<button class="btn" data-act="sharenative">Gönder…</button>':''}</div>`;
  const box=$('#qr');if(url.length>2300){box.innerHTML='<span class="mute tiny">Liste QR için çok uzun; linki gönder.</span>';return}
  loadQR().then(()=>{box.innerHTML='';new QRCode(box,{text:url,width:240,height:240,correctLevel:QRCode.CorrectLevel.L})}).catch(()=>{box.innerHTML='<span class="mute tiny">QR için internet gerekir; linki kopyalayıp gönderebilirsin.</span>'})}
@@ -254,15 +282,15 @@ function vReport(){const cp=curP(),L=learnedIds(),A=activeIds(),pr=Object.values
  const hard=Object.keys(S.progress).filter(id=>byId[id]&&(S.progress[id].bad||0)>0).sort((a,b)=>S.progress[b].bad-S.progress[a].bad).slice(0,10);
  const recent=L.slice().sort((a,b)=>(P(b).learnedAt||0)-(P(a).learnedAt||0)).slice(0,24);
  const st=(k,v)=>`<div class="card" style="margin:0;padding:14px"><div class="mute tiny">${k}</div><b style="font-size:24px">${v}</b></div>`;
- app().innerHTML=`<div class="hdr no-print"><button class="back" data-nav="settings">‹</button><span class="grow"></span><button class="badge" data-act="print" style="border:0;padding:9px 14px;font-size:14px">🖨 Yazdır / PDF</button></div>
+ app().innerHTML=`<div class="hdr no-print"><button class="back" aria-label="Geri" data-nav="settings">‹</button><span class="grow"></span><button class="badge" data-act="print" style="border:0;padding:9px 14px;font-size:14px">🖨 Yazdır / PDF</button></div>
  <div class="eyebrow">Kelime Kartları · İlerleme raporu</div><h1 style="margin-bottom:2px">${esc(cp?cp.name:'')}</h1><p class="mute" style="margin-top:0">${new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}</p>
- <div class="grid2" style="gap:10px;margin-bottom:12px">${st('Öğrenilen kelime',L.length)}${st('Çalışılan kelime',A.length)}${st('Toplam tekrar',totalSeen())}${st('Doğruluk',`%${acc}`)}${st('Günlük seri',S.stats.streak+' gün')}${st('Okunan metin',Object.keys(S.read||{}).length)}</div>
+ <div class="grid2" style="gap:10px;margin-bottom:12px">${st('Öğrenilen kelime',L.length)}${st('Çalışılan kelime',A.length)}${st('Toplam tekrar',totalSeen())}${st('Doğruluk',`%${acc}`)}${st('Günlük seri',streakNow()+' gün')}${st('Okunan metin',Object.keys(S.read||{}).length)}</div>
  <div class="card"><b>Son 30 gün</b><div class="mute tiny">${act} günde çalışıldı · günlük tekrar sayısı</div><div style="display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:10px">${days.map(d=>`<div title="${d.k}: ${d.n}" style="flex:1;height:${Math.max(2,Math.round(d.n/mx*86))}px;background:${d.n?'var(--red)':'var(--line)'};border-radius:3px"></div>`).join('')}</div><div class="row mute tiny" style="margin-top:4px"><span class="grow">${days[0].l}</span><span>bugün</span></div></div>
  <div class="card"><b>En çok zorlanılan kelimeler</b>${hard.length?`<table style="width:100%;margin-top:8px;border-collapse:collapse;font-size:15px">${hard.map(id=>`<tr style="border-top:1px solid var(--line)"><td style="padding:6px 0"><b>${esc(byId[id].word)}</b></td><td class="mute">${esc(shortTr(byId[id]))}</td><td style="text-align:right">${P(id).ok||0} doğru · ${P(id).bad} yanlış</td></tr>`).join('')}</table>`:'<div class="mute tiny" style="margin-top:6px">Henüz yanlış yapılan kelime yok.</div>'}</div>
  <div class="card"><b>Son öğrenilenler</b><div class="chips" style="margin-top:8px">${recent.map(id=>`<span class="chip" style="box-shadow:none;background:var(--ok-soft)">${esc(byId[id].word)}</span>`).join('')||'<span class="mute tiny">Henüz yok.</span>'}</div></div>
  <div class="card"><b>Listeler</b>${lists().map(l=>{const ids=l.ids.filter(id=>byId[id]),n=ids.filter(id=>P(id).status==='learned').length;return`<div class="row" style="margin-top:8px"><span class="grow">${esc(l.name)}</span><span class="mute">${n}/${ids.length} öğrenildi</span></div>`}).join('')}</div>`}
 function vSMenu(){ensureActive();const A=setIds();
- app().innerHTML=`<div class="hdr"><button class="back" data-nav="home">‹</button></div><h1>Kelime Çalış</h1>
+ app().innerHTML=`<div class="hdr"><button class="back" aria-label="Geri" data-nav="home">‹</button></div><h1>Kelime Çalış</h1>
  <div class="card"><div class="row"><b class="grow">Çalışma setin</b><span class="badge">${A.length}/${S.settings.activeSize}</span></div>
  <div class="chips" style="margin-top:10px">${A.map(id=>`<span class="chip" style="box-shadow:none;background:var(--bg)">${esc(byId[id].word)} <span style="color:var(--red)">${'●'.repeat(P(id).mastery)}${'○'.repeat(3-P(id).mastery)}</span></span>`).join('')||'<span class="mute">Hazır kelime kalmadı.</span>'}</div></div>
  ${S.settings.simple?'':`<div class="row" style="margin:4px 0 12px;gap:8px;flex-wrap:wrap"><span class="mute tiny" style="width:100%">Kart yönü</span>${[['en','İng → Tür'],['tr','Tür → İng'],['mix','Karışık']].map(d=>`<button class="ch ${(S.settings.dir||'en')===d[0]?'on':''}" data-act="setdir" data-d="${d[0]}" style="padding:7px 12px;font-size:13px">${d[1]}</button>`).join('')}</div>`}
@@ -290,7 +318,7 @@ function vStudy(){if(!session)return go('home');const s=session;
  if(s.m==='match')return matchView();
  if(!s.queue.length)return go('end');
  const id=s.queue[0],w=byId[id];s.cur=id;
- const head=`<div class="hdr"><button class="back" data-act="quit">‹</button><div class="prog grow">${bar(Math.round((s.total-s.queue.length)/s.total*100))}<span class="mute tiny">${s.total-s.queue.length}/${s.total}</span></div></div>`;
+ const head=`<div class="hdr"><button class="back" aria-label="Geri" data-act="quit">‹</button><div class="prog grow">${bar(Math.round((s.total-s.queue.length)/s.total*100))}<span class="mute tiny">${s.total-s.queue.length}/${s.total}</span></div></div>`;
  if(s.m==='fill'&&blankInfo(w)){return fillView(head,w)}
  if(s.m==='type')return typeView(head,w);
  if(s.m==='listen')return listenView(head,w);
@@ -298,9 +326,9 @@ function vStudy(){if(!session)return go('home');const s=session;
  if(S.settings.simple&&!s.flip&&s.spoke!==id){s.spoke=id;setTimeout(()=>speak(w.word),250)}
  if(s.revFor!==id){s.revFor=id;const dr=S.settings.dir||'en';s.rev=dr==='tr'||(dr==='mix'&&Math.random()<.5)}const rv=s.m==='flash'&&s.rev;
  app().innerHTML=head+`<div class="card fc" data-act="flip">${s.flip?`
-  ${rv?`<div class="w" style="font-size:34px">${esc(w.word)}</div><div class="ipa">${esc(w.ipa)}</div><button class="sp" data-act="speak" aria-label="Seslendir">🔊</button>`:''}<div class="tr">${esc(w.tr)}</div><div class="mute">${esc(w.pos)}</div>
-  <div class="en">${hl(w)}</div><div class="sentr">${esc(w.entr)}</div>${w.tip?`<div class="tip">💡 ${esc(w.tip)}</div>`:''}`
-  :(rv?`<div class="w" style="color:var(--red)">${esc(w.tr)}</div><div class="mute">${esc(w.pos)}</div><div class="mute" style="margin-top:14px">İngilizcesini hatırla, dokun</div>`:`<div class="w">${esc(w.word)}</div><div class="ipa">${esc(w.ipa)}</div><button class="sp" data-act="speak" aria-label="Seslendir">🔊</button><div class="mute" style="margin-top:14px">Anlamı için dokun</div>`)}</div>
+  ${rv?`<div class="w" lang="en" style="font-size:34px">${esc(w.word)}</div><div class="ipa">${esc(w.ipa)}</div><button class="sp" data-act="speak" aria-label="Seslendir">🔊</button>`:''}<div class="tr">${esc(w.tr)}</div><div class="mute">${esc(w.pos)}</div>
+  <div class="en" lang="en">${hl(w)}</div><div class="sentr">${esc(w.entr)}</div>${w.tip?`<div class="tip">💡 ${esc(w.tip)}</div>`:''}`
+  :(rv?`<div class="w" style="color:var(--red)">${esc(w.tr)}</div><div class="mute">${esc(w.pos)}</div><div class="mute" style="margin-top:14px">İngilizcesini hatırla, dokun</div>`:`<div class="w" lang="en">${esc(w.word)}</div><div class="ipa">${esc(w.ipa)}</div><button class="sp" data-act="speak" aria-label="Seslendir">🔊</button><div class="mute" style="margin-top:14px">Anlamı için dokun</div>`)}</div>
   ${s.flip?`<div class="grid2"><button class="btn bad" data-act="ans" data-v="0">Bilemedim</button><button class="btn ok" data-act="ans" data-v="1">Bildim</button></div>
   <div class="grid2" style="margin-top:10px"><button class="btn ghost" data-act="learnnow">✓ Öğrendim</button><button class="btn ghost" data-act="togglehard">${mainLbl(s.cur)}</button></div><button class="btn ghost" data-act="spick" style="margin-top:10px;width:100%">📚 Listelere ekle</button>`:''}`}
 function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>1)return 2;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
@@ -320,7 +348,7 @@ function fillView(head,w){const s=session,m=findIn(w);
 function accepts(w){const b=w.word.toLowerCase(),m=/^(.*?)\((.*?)\)(.*)$/.exec(b);return m?[m[1]+m[3],m[1]+m[2]+m[3]]:[b]}
 function typeView(head,w){const s=session;
  app().innerHTML=head+`<div class="card"><div class="mute tiny">İngilizcesini yaz</div><div style="font-size:28px;font-weight:800;color:var(--red);margin:6px 0">${esc(w.tr)}</div><div class="mute">${esc(w.pos)} · ${accepts(w).map(x=>x.length).join(' ya da ')} harf · ilk harf: <b>${esc(w.word[0])}</b></div></div>
- <input id="ti" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="yaz…" value="${esc(s.typed||'')}" ${s.answered?'disabled':''} style="font-size:24px;text-align:center;font-weight:700">
+ <input id="ti" type="text" aria-label="Cevabını yaz" lang="en" enterkeyhint="send" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="yaz…" value="${esc(s.typed||'')}" ${s.answered?'disabled':''} style="font-size:24px;text-align:center;font-weight:700">
  ${s.answered?`<div class="card" style="background:${s.lastOk?'var(--ok-soft)':'var(--bad-soft)'}"><b>${s.lastOk?(s.near?'Neredeyse doğru! Yazımı:':'Doğru!'):'Doğrusu:'}</b> <span style="font-size:20px;font-weight:800">${esc(w.word)}</span> <span class="mute">${esc(w.ipa)}</span><div style="margin-top:6px">${hl(w)}</div><div class="mute">${esc(w.entr)}</div></div><button class="btn primary" data-act="next">Devam</button>`
  :`<div class="row" style="gap:8px"><button class="btn ghost" data-act="tskip" style="flex:1">Bilmiyorum</button><button class="btn ghost" data-act="thint" style="flex:1">💡 Harf al</button><button class="btn primary" data-act="tsubmit" style="flex:1.3">Kontrol et</button></div>${s.hint?`<div class="mute tiny center" style="margin-top:8px">${s.hint} harf ipucu alındı · ${Math.ceil(accepts(w)[0].length/2)} harf ve üstü yanlış sayılır</div>`:''}`}`;
  if(!s.answered)setTimeout(()=>{const i=$('#ti');i&&i.focus()},60)}
@@ -334,7 +362,7 @@ function listenView(head,w){const s=session;
 function matchView(){const s=session;
  if(!s.pairs){const pick=s.queue.slice(0,5);s.pairs={ids:pick,left:shuffle(pick),right:shuffle(pick),done:{},sel:null,miss:{},shake:null};s.total=pick.length}
  const pr=s.pairs,cnt=Object.keys(pr.done).length;
- app().innerHTML=`<div class="hdr"><button class="back" data-act="quit">‹</button><div class="prog grow">${bar(Math.round(cnt/pr.ids.length*100))}<span class="mute tiny">${cnt}/${pr.ids.length}</span></div></div>
+ app().innerHTML=`<div class="hdr"><button class="back" aria-label="Geri" data-act="quit">‹</button><div class="prog grow">${bar(Math.round(cnt/pr.ids.length*100))}<span class="mute tiny">${cnt}/${pr.ids.length}</span></div></div>
  <div class="mute" style="margin-bottom:8px">İngilizce kelimeyi anlamıyla eşleştir</div>
  <div class="mt"><div style="display:grid;gap:10px">${pr.left.map(id=>`<button class="btn ${pr.done[id]?'done':''} ${pr.sel&&pr.sel.side==='L'&&pr.sel.id===id?'sel':''}" data-act="mL" data-id="${esc(id)}">${esc(byId[id].word)}</button>`).join('')}</div>
  <div style="display:grid;gap:10px">${pr.right.map(id=>`<button class="btn ${pr.done[id]?'done':''} ${pr.sel&&pr.sel.side==='R'&&pr.sel.id===id?'sel':''} ${pr.shake===id?'shake':''}" data-act="mR" data-id="${esc(id)}">${esc(shortTr(byId[id]))}</button>`).join('')}</div></div>`}
@@ -344,19 +372,21 @@ function vEnd(){setTimeout(()=>sfx('done'),120);const r=session?session.res:{ok:
  <button class="btn" data-act="again">Tekrar çalış</button>`}
 function statusBadge(w){if(!hasData(w))return'<span class="badge mute">bekliyor</span>';const p=P(w.id);
  return(inList('main',w.id)?'<span class="badge hard">★</span> ':'')+(p.status==='learned'?'<span class="badge ok">öğrenildi</span>':p.status==='active'?'<span class="badge">çalışılıyor</span>':'<span class="badge mute">yeni</span>')}
-function vList(){const q=filter.trim().toLowerCase(),hl2=!!S.settings.hideLearned;let ws=WORDS.filter(w=>(!q||w.word.toLowerCase().includes(q)||(w.tr||'').toLowerCase().includes(q))&&(!hl2||P(w.id).status!=='learned'));
- app().innerHTML=`<h1>Kelimeler</h1><input type="search" id="q" placeholder="Ara (İngilizce / Türkçe)" value="${esc(filter)}"><div class="chs" style="margin-bottom:10px"><button class="ch ${hl2?'on':''}" data-act="hidel">${hl2?'✓ Öğrenilenler gizli':'Öğrenilenleri gizle'}</button></div><div class="card list">${ws.map(w=>{const lr=P(w.id).status==='learned';return`<div class="it" data-act="detail" data-id="${esc(w.id)}"><span class="n grow">${esc(w.word)}<span class="mute"> ${esc(shortTr(w.tr?w:{tr:''}))}</span></span>${statusBadge(w)}${hasData(w)?`<button class="badge ${lr?'ok':'mute'}" data-act="rowlearn" data-id="${esc(w.id)}" style="border:0;margin-left:6px">${lr?'↺':'✓'}</button>`:''}</div>`}).join('')||'<div class="mute">Sonuç yok</div>'}</div><div class="mute tiny center">${ws.length} kelime</div>`;
- const i=$('#q');i.addEventListener('input',e=>{filter=e.target.value;const pos=e.target.selectionStart;vList();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)})}
+function wlRows(){const q=filter.trim().toLowerCase(),hl2=!!S.settings.hideLearned,ml=getList('main'),mset=new Set(ml?ml.ids:[]);const ws=WORDS.filter(w=>(!q||w.word.toLowerCase().includes(q)||(w.tr||'').toLowerCase().includes(q))&&(!hl2||P(w.id).status!=='learned'));
+ return{n:ws.length,h:ws.map(w=>{const p=P(w.id),lr=p.status==='learned',bd=!hasData(w)?'<span class="badge mute">bekliyor</span>':(mset.has(w.id)?'<span class="badge hard" aria-label="Çalışma listemde">★</span> ':'')+(lr?'<span class="badge ok">öğrenildi</span>':p.status==='active'?'<span class="badge">çalışılıyor</span>':'<span class="badge mute">yeni</span>');return`<div class="it" data-act="detail" data-id="${esc(w.id)}"><span class="n grow"><span lang="en">${esc(w.word)}</span><span class="mute"> ${esc(shortTr(w.tr?w:{tr:''}))}</span></span>${bd}${hasData(w)?`<button class="badge ${lr?'ok':'mute'}" data-act="rowlearn" data-id="${esc(w.id)}" aria-label="${esc(w.word)}: ${lr?'öğrenildi işaretini kaldır':'öğrendim olarak işaretle'}" style="border:0;margin-left:6px">${lr?'↺':'✓'}</button>`:''}</div>`}).join('')||'<div class="mute">Sonuç yok</div>'}}
+function vList(){const hl2=!!S.settings.hideLearned,r=wlRows();
+ app().innerHTML=`<h1>Kelimeler</h1><input type="search" id="q" aria-label="Kelime ara" placeholder="Ara (İngilizce / Türkçe)" value="${esc(filter)}"><div class="chs" style="margin-bottom:10px"><button class="ch ${hl2?'on':''}" data-act="hidel" aria-pressed="${hl2}">${hl2?'✓ Öğrenilenler gizli':'Öğrenilenleri gizle'}</button></div><div class="card list" id="wl">${r.h}</div><div class="mute tiny center" id="wln" aria-live="polite">${r.n} kelime</div>`;
+ $('#q').addEventListener('input',e=>{filter=e.target.value;clearTimeout(vList.t);vList.t=setTimeout(()=>{if(view!=='list'||!$('#wl'))return;const r=wlRows();$('#wl').innerHTML=r.h;$('#wln').textContent=r.n+' kelime'},180)})}
 function vDetail(){const w=byId[detailId];if(!w)return go('list');const p=P(w.id);
- app().innerHTML=`<div class="hdr"><button class="back" data-act="detailback">‹</button><b>Kelime</b></div><div class="card">
- <div class="w" style="font-size:32px;font-weight:700">${esc(w.word)} ${statusBadge(w)}</div>
+ app().innerHTML=`<div class="hdr"><button class="back" aria-label="Geri" data-act="detailback">‹</button><b>Kelime</b></div><div class="card">
+ <div class="w" style="font-size:32px;font-weight:700"><span lang="en">${esc(w.word)}</span> ${statusBadge(w)}</div>
  ${hasData(w)?`<div class="mute">${esc(w.ipa)} · ${esc(w.pos)} <button class="sp" data-act="speakd" style="width:34px;height:34px;font-size:16px;margin:0 0 0 6px">🔊</button></div>
  <h2 style="color:var(--red)">${esc(w.tr)}</h2><div>${hl(w)}</div><div class="mute">${esc(w.entr)}</div>${w.tip?`<div class="fc"><div class="tip" style="margin-top:10px;cursor:default">💡 ${esc(w.tip)}</div></div>`:''}
  <div class="mute tiny" style="margin-top:12px">Doğru: ${p.ok} · Yanlış: ${p.bad} · Seviye: ${p.mastery}/3</div>`:'<p class="mute">Bu kelimenin verisi henüz hazırlanmadı.</p>'}</div>
  ${hasData(w)?`<div class="grid2"><button class="btn" data-act="dhard">${mainLbl(w.id)}</button><button class="btn" data-act="dlearn">${p.status==='learned'?'↺ Tekrar öğren':'✓ Öğrendim'}</button></div><button class="btn ghost" data-act="dpick" style="margin-top:12px">📚 Listelere ekle</button>`:`<button class="btn ghost" data-act="dpick" style="width:100%">📚 Listelere ekle</button>`}`}
 /* ===== lists ===== */
 let curList='main',pickW=null;
-function lists(){if(!S.lists){S.lists=[{id:'main',name:'Çalışma listem',ids:Object.keys(S.progress).filter(k=>S.progress[k]&&S.progress[k].isHard)}]}return S.lists}
+function lists(){if(!Array.isArray(S.lists))S.lists=[];if(!S.lists.some(l=>l&&l.id==='main'))S.lists.unshift({id:'main',name:'Çalışma listem',ids:Object.keys(S.progress).filter(k=>S.progress[k]&&S.progress[k].isHard)});return S.lists}
 const mistIds=()=>WORDS.filter(w=>hasData(w)&&P(w.id).isHard&&P(w.id).status!=='learned').map(w=>w.id);
 const getList=id=>id==='mist'?{id:'mist',name:'Hatalarım',ids:mistIds(),virtual:1}:(lists().find(l=>l.id===id)||null);
 const inList=(lid,id)=>{const L=getList(lid);return !!L&&L.ids.includes(id)};
@@ -365,11 +395,11 @@ function toggleIn(lid,id){const L=getList(lid);if(!L)return;const add=!L.ids.inc
  if(add&&byId[id]&&!hasData(byId[id])){toast('Kartı hazırlanıyor…');fillWord(id,ctxFor(id)).then(ok=>{toast(ok?'Kart hazır: '+byId[id].word:'Kart şimdilik hazırlanamadı (internet gerekir)');if(ok&&!$('#sheet .sheet'))render()})}}
 function openPicker(id){const w=id&&byId[id];if(!w)return toast('Kelime bulunamadı');pickW=id;paintPicker()}
 const ORIG={};
-function unloadCustom(){for(let i=WORDS.length-1;i>=0;i--){if(WORDS[i].custom){delete byId[WORDS[i].id];WORDS.splice(i,1)}}
+function unloadCustom(){lexVer++;for(let i=WORDS.length-1;i>=0;i--){if(WORDS[i].custom){delete byId[WORDS[i].id];WORDS.splice(i,1)}}
  for(const id in ORIG){const w=byId[id];if(w){Object.keys(w).forEach(k=>delete w[k]);Object.assign(w,ORIG[id])}delete ORIG[id]}}
-function loadCustom(){Object.values((S&&S.cw)||{}).forEach(w=>{const b=byId[w.id];
+function loadCustom(){lexVer++;Object.values((S&&S.cw)||{}).forEach(w=>{const b=byId[w.id];
  if(w.fill){if(b&&!hasData(b)){ORIG[w.id]=JSON.parse(JSON.stringify(b));Object.assign(b,{tr:w.tr,ipa:b.ipa||w.ipa,pos:b.pos||w.pos,en:w.en,entr:w.entr,src:w.src,ctx:w.ctx,filled:1})}}
- else if(!b){WORDS.push(w);byId[w.id]=w}})}
+ else if(!b){w.custom=1;WORDS.push(w);byId[w.id]=w}})}
 function reloadCustom(){unloadCustom();loadCustom()}
 const exOk=(s,k)=>{s=(s||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();const n=s.split(' ').length;return n>=4&&n<=18&&new RegExp('(^|[^A-Za-z])'+k+'[a-z]{0,3}(?![A-Za-z])','i').test(s)?s:''};
 async function exTatoeba(k){const j=await jget('https://tatoeba.org/en/api_v0/search?from=eng&to=tur&orphans=no&unapproved=no&sort=relevance&query='+encodeURIComponent(k));
@@ -396,15 +426,15 @@ async function fillPending(){if(!navigator.onLine)return;const ids=[...new Set(l
 function paintPicker(){const w=byId[pickW];if(!w)return;$('#sheet').innerHTML=`<div class="sbg" data-act="shclose"></div><div class="sheet"><div class="row"><b class="grow" style="font-size:24px">Listeye ekle</b><button class="sp" data-act="shclose" aria-label="Kapat" style="margin:0;background:var(--line);color:var(--ink)">✕</button></div>
  <div class="mute" style="margin-top:4px">${esc(w.word)}</div>
  <div style="margin:14px 0">${lists().map(l=>`<button class="btn ${inList(l.id,pickW)?'primary':'ghost'}" data-act="pk" data-l="${esc(l.id)}" style="margin-bottom:8px;text-align:left">${inList(l.id,pickW)?'✓ ':'+ '}${esc(l.name)} <span class="mute">· ${l.ids.length}</span></button>`).join('')}</div>
- <div class="row"><input id="pknm" type="text" maxlength="30" placeholder="Yeni liste adı" style="margin:0"><button class="badge" data-act="pknew" style="border:0;padding:12px 14px;font-size:14px">Oluştur</button></div></div>`}
+ <div class="row"><input id="pknm" type="text" aria-label="Yeni liste adı" maxlength="30" placeholder="Yeni liste adı" style="margin:0"><button class="badge" data-act="pknew" style="border:0;padding:12px 14px;font-size:14px">Oluştur</button></div></div>`}
 function vHard(){const main=getList('main');
  app().innerHTML=`<h1>Listelerim</h1>
  <button class="tile t-amber" data-act="openl" data-l="main"><span class="ib">${ic('star')}</span><span><b>Çalışma listem</b><span class="mute">${main.ids.length} kelime · ★ işaretlediklerin</span></span></button>
  <button class="tile t-red" data-act="openl" data-l="mist"><span class="ib">${ic('fire')}</span><span><b>Hatalarım</b><span class="mute">${mistIds().length} kelime · 2 kez bilemediklerin, 3 doğruda çıkar</span></span></button>
  ${lists().filter(l=>l.id!=='main').map(l=>`<button class="tile t-blue" data-act="openl" data-l="${esc(l.id)}"><span class="ib">${ic('list')}</span><span><b>${esc(l.name)}</b><span class="mute">${l.ids.length} kelime</span></span></button>`).join('')}
- <div class="card row" style="margin-top:6px"><input id="nln" type="text" maxlength="30" placeholder="Yeni liste adı" style="margin:0;flex:1"><button class="badge" data-act="newlist" style="border:0;padding:12px 14px;font-size:14px">Oluştur</button></div>`}
+ <div class="card row" style="margin-top:6px"><input id="nln" type="text" aria-label="Yeni liste adı" maxlength="30" placeholder="Yeni liste adı" style="margin:0;flex:1"><button class="badge" data-act="newlist" style="border:0;padding:12px 14px;font-size:14px">Oluştur</button></div>`}
 function vLst(){const l=getList(curList);if(!l)return go('hard');const ids=l.ids.filter(id=>byId[id]);const ready=ids.filter(id=>hasData(byId[id])).length;
- app().innerHTML=`<div class="hdr"><button class="back" data-act="listback">‹</button>${l.virtual?`<b class="grow" style="font-size:22px">${esc(l.name)}</b>`:`<input id="rnm" type="text" maxlength="30" value="${esc(l.name)}" style="margin:0;flex:1;font-weight:800;font-size:19px;padding:8px 12px"><button class="badge" data-act="renlist" style="border:0;padding:9px 12px;font-size:14px">Kaydet</button>${l.id!=='main'?'<button class="badge hard" data-act="dellist" style="border:0;padding:9px 12px;font-size:14px">Sil</button>':''}`}</div>${l.virtual?'<p class="mute" style="margin-top:-6px">Bir kelimeyi 2 kez bilemeyince buraya gelir; üst üste 3 kez bilince kendiliğinden çıkar.</p>':''}
+ app().innerHTML=`<div class="hdr"><button class="back" aria-label="Geri" data-act="listback">‹</button>${l.virtual?`<b class="grow" style="font-size:22px">${esc(l.name)}</b>`:`<input id="rnm" type="text" aria-label="Liste adı" maxlength="30" value="${esc(l.name)}" style="margin:0;flex:1;font-weight:800;font-size:19px;padding:8px 12px"><button class="badge" data-act="renlist" style="border:0;padding:9px 12px;font-size:14px">Kaydet</button>${l.id!=='main'?'<button class="badge hard" data-act="dellist" style="border:0;padding:9px 12px;font-size:14px">Sil</button>':''}`}</div>${l.virtual?'<p class="mute" style="margin-top:-6px">Bir kelimeyi 2 kez bilemeyince buraya gelir; üst üste 3 kez bilince kendiliğinden çıkar.</p>':''}
  <div class="row" style="margin-top:-6px;margin-bottom:10px"><p class="mute grow" style="margin:0">${ids.length} kelime · ${ready} çalışılabilir</p>${ids.length&&!l.virtual?`<button class="badge" data-act="sharel" data-l="${esc(l.id)}" style="border:0;padding:8px 12px;font-size:14px">🔗 Paylaş</button>`:''}</div>
  <div class="grid2" style="margin-bottom:14px">
   <button class="btn primary" data-act="startl" data-m="flash" data-l="${esc(l.id)}" ${ready?'':'disabled'}>🃏 Kartlar</button>
@@ -413,7 +443,7 @@ function vLst(){const l=getList(curList);if(!l)return go('hard');const ids=l.ids
   <button class="btn" data-act="startl" data-m="fill" data-l="${esc(l.id)}" ${ready?'':'disabled'}>✏️ Boşluk</button>
   <button class="btn" data-act="startl" data-m="match" data-l="${esc(l.id)}" ${ready?'':'disabled'}>🔗 Eşleştir</button>
  </div>
- <div class="card list">${ids.length?ids.map(id=>{const w=byId[id],lr=P(id).status==='learned';return`<div class="it" data-act="detail" data-from="lst" data-id="${esc(id)}"><span class="n grow">${esc(w.word)}<span class="mute"> ${esc(shortTr(w))}</span></span>${hasData(w)?`<button class="badge ${lr?'ok':'mute'}" data-act="rowlearn" data-id="${esc(id)}" style="border:0">${lr?'↺ öğrenildi':'✓ öğrendim'}</button>`:'<span class="badge mute">kartı bekliyor</span>'}${l.virtual?'':`<button class="badge mute" data-act="unlist" data-id="${esc(id)}" data-l="${esc(l.id)}" style="border:0;margin-left:4px">×</button>`}</div>`}).join(''):'<div class="mute">Liste boş. Kelime kartından ya da metinden ekleyebilirsin.</div>'}</div>`}
+ <div class="card list">${ids.length?ids.map(id=>{const w=byId[id],lr=P(id).status==='learned';return`<div class="it" data-act="detail" data-from="lst" data-id="${esc(id)}"><span class="n grow">${esc(w.word)}<span class="mute"> ${esc(shortTr(w))}</span></span>${hasData(w)?`<button class="badge ${lr?'ok':'mute'}" data-act="rowlearn" data-id="${esc(id)}" style="border:0">${lr?'↺ öğrenildi':'✓ öğrendim'}</button>`:'<span class="badge mute">kartı bekliyor</span>'}${l.virtual?'':`<button class="badge mute" data-act="unlist" data-id="${esc(id)}" data-l="${esc(l.id)}" aria-label="Listeden çıkar" style="border:0;margin-left:4px">×</button>`}</div>`}).join(''):'<div class="mute">Liste boş. Kelime kartından ya da metinden ekleyebilirsin.</div>'}</div>`}
 function vSettings(){app().innerHTML=`<h1>Ayarlar</h1>
  <div class="card row" data-act="goprof" style="cursor:pointer">${avH(curP().av,48)}<b class="grow" style="font-size:19px">${esc(curP().name)}</b><span class="mute">Profil ›</span></div>
  <div class="card"><b>Sesler</b><select id="snd"><option value="1">Açık</option><option value="0" ${S.settings.sound===false?'selected':''}>Kapalı</option></select><div class="mute tiny">Doğru, yanlış ve dokunma sesleri.</div></div>
@@ -426,27 +456,30 @@ function vSettings(){app().innerHTML=`<h1>Ayarlar</h1>
  <button class="btn" data-act="export" style="margin-bottom:10px">⬇ Yedeği indir (JSON)</button>
  <button class="btn" data-act="import">⬆ Yedekten geri yükle</button><input type="file" id="file" accept=".json,application/json" hidden></div>
  <div class="card"><b>Yedek metni</b><div class="mute tiny" style="margin:4px 0 10px">Dosya indirilemiyorsa yedeği metin olarak kopyala ve bir yere yapıştırıp sakla. Geri yüklemek için metni aşağıya yapıştır.</div>
- <textarea id="bk" rows="3" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:12px monospace;margin-bottom:10px"></textarea>
+ <textarea id="bk" aria-label="Yedek metni" rows="3" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:12px monospace;margin-bottom:10px"></textarea>
  <div class="grid2"><button class="btn" data-act="copybk">Yedeği kopyala</button><button class="btn" data-act="loadbk">Metinden yükle</button></div></div>
  <div class="card"><b>Kendi metnini ekle</b><div class="mute tiny" style="margin:4px 0 10px">Ders kitabından ya da internetten bir İngilizce metni yapıştır. Paragrafları boş satırla ayır; Türkçesi okurken "TR göster" ile gelir.</div>
- <input id="ptt" type="text" maxlength="120" placeholder="Başlık" style="margin-bottom:8px"><select id="ptc" style="margin-bottom:8px">${CATS.map(c=>`<option value="${c[0]}" ${c[0]==='gunluk'?'selected':''}>${c[1]}</option>`).join('')}</select>
- <textarea id="ptx" rows="5" placeholder="İngilizce metni buraya yapıştır…" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px inherit;font-family:inherit;margin-bottom:10px"></textarea>
+ <input id="ptt" type="text" aria-label="Metin başlığı" maxlength="120" placeholder="Başlık" style="margin-bottom:8px"><select id="ptc" style="margin-bottom:8px">${CATS.map(c=>`<option value="${c[0]}" ${c[0]==='gunluk'?'selected':''}>${c[1]}</option>`).join('')}</select>
+ <textarea id="ptx" aria-label="İngilizce metin" lang="en" rows="5" placeholder="İngilizce metni buraya yapıştır…" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:15px inherit;font-family:inherit;margin-bottom:10px"></textarea>
  <button class="btn primary" data-act="addplain">Metni ekle</button></div>
  <details class="card"><summary><b>Gelişmiş: JSON ile metin ekle</b></summary><div class="mute tiny" style="margin:4px 0 10px">Yeni metinleri (JSON) buraya yapıştır; uygulamayı güncellemeden Metin sekmesine eklenir. Şu an eklenen: ${(S.custom||[]).length}.</div>
- <textarea id="txj" rows="3" placeholder="[ {&quot;id&quot;:&quot;...&quot;, &quot;title&quot;:&quot;...&quot;, &quot;paragraphs&quot;:[...]} ]" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:12px monospace;margin-bottom:10px"></textarea>
+ <textarea id="txj" aria-label="Metin JSON" rows="3" placeholder="[ {&quot;id&quot;:&quot;...&quot;, &quot;title&quot;:&quot;...&quot;, &quot;paragraphs&quot;:[...]} ]" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:12px monospace;margin-bottom:10px"></textarea>
  <div class="grid2"><button class="btn" data-act="addtx">Metinleri ekle</button><button class="btn ghost" data-act="deltx">Eklenenleri sil</button></div></details>
  <div class="card"><b>İlerlemeyi sıfırla</b><div class="mute tiny" style="margin:4px 0 10px">Tüm ilerleme silinir.</div><button class="btn bad" data-act="reset">Sıfırla</button></div>
- <div class="mute tiny center">Sürüm 2.1 · ${WORDS.length} kırmızı kelime · ${WORDS.filter(hasData).length} hazır</div>`;
+ <div class="mute tiny center">Sürüm 2.2 · ${WORDS.length} kırmızı kelime · ${WORDS.filter(hasData).length} hazır</div>`;
  $('#snd').onchange=e=>{S.settings.sound=e.target.value==='1';save();sfx('ok')};
  $('#gl').onchange=e=>{S.settings.goal=+e.target.value;save();toast('Kaydedildi')};
  $('#smp').onchange=e=>{S.settings.simple=e.target.value==='1';save();applyFs();toast('Kaydedildi')};
 $('#fsz').onchange=e=>{S.settings.fs=+e.target.value;save();applyFs();render()};
 $('#as').onchange=e=>{S.settings.activeSize=+e.target.value;ensureActive();toast('Kaydedildi')};
- $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);const st=o.state||o;if(!st||st.v!==1||typeof st.progress!=='object')throw 0;S=st;reloadCustom();S.settings=S.settings||{activeSize:10};S.stats=S.stats||{last:'',streak:0,today:{d:'',n:0}};save();ensureActive();toast('Yedek yüklendi');go('home')}catch(x){toast('Geçersiz yedek dosyası')}};r.readAsText(f)}}
+ $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);const st=o.state||o;if(!st||st.v!==1||!st.progress||typeof st.progress!=='object'||Array.isArray(st.progress))throw 0;S=sanitizeState(st);reloadCustom();save();ensureActive();toast('Yedek yüklendi');go('home')}catch(x){toast('Geçersiz yedek dosyası')}};r.readAsText(f)}}
 /* ===== texts ===== */
 const ALIAS={};WORDS.forEach(w=>{const m=/^(.*?)\((.*?)\)(.*)$/.exec(w.id);if(m){ALIAS[m[1]+m[3]]=w.id;ALIAS[m[1]+m[2]+m[3]]=w.id}});
 const tryId=x=>byId[x]?x:(ALIAS[x]||null);
-function lk(t){let l=t.toLowerCase().replace(/\u2019/g,"'"),r=tryId(l);if(r)return r;
+/* lk sonuçları sözlük sürümüne göre önbellekte (uzun metinlerde aynı sözcük tekrar tekrar çözülmez) */
+var lexVer=0;const LKC=new Map();let lkV=-1;
+function lk(t){if(lkV!==lexVer||LKC.size>50000){LKC.clear();lkV=lexVer}let r=LKC.get(t);if(r===undefined){r=lk0(t);LKC.set(t,r)}return r}
+function lk0(t){let l=t.toLowerCase().replace(/\u2019/g,"'"),r=tryId(l);if(r)return r;
  l=l.replace(/'s$/,'');if(r=tryId(l))return r;const c=[];
  if(/ies$/.test(l))c.push(l.slice(0,-3)+'y');
  if(/[^su]s$/.test(l)||/ed$/.test(l))c.push(l.slice(0,-1));
@@ -468,28 +501,34 @@ let curText=null,txTr=false,sheetSt=null;
 const getText=id=>allTexts().find(t=>t.id===id);
 function trAt(t,i){const n=t.paragraphs.length;if(i<n)return(t.tr&&t.tr.length===n&&t.tr[i])||null;let j=i-n;for(let c=0;c<(t.more||[]).length;c++){const len=t.more[c].length;if(j<len)return(t.moretr&&t.moretr[c]&&t.moretr[c].length===len&&t.moretr[c][j])||null;j-=len}return null}
 const visParas=t=>(t.paragraphs||[]).concat(...((t.more||[]).slice(0,(S.ext||{})[t.id]||0)));
-function txStats(t){let n=0,l=0,a=0,p=0,w=0;for(const para of visParas(t)){for(const m of para.matchAll(TOKRE)){n++;const c=cls(lk(m[0]));if(c==='l')l++;else if(c==='a')a++;else if(c==='p')p++;else if(c==='w')w++}}return{n,l,a,p,w}}
+/* metin başına sözcük→kimlik önbelleği: ilerlemeden bağımsız; metin/ek paragraf/sözlük değişince yenilenir. Durum (cls) her çağrıda canlı okunur */
+const TKC=new Map();
+function txToks(t){const vp=visParas(t),sig=lexVer+'|'+vp.length+'|'+vp.reduce((a,x)=>a+x.length,0),c=TKC.get(t.id);if(c&&c.t===t&&c.sig===sig)return c;
+ const cnt={},uniq=[];let nul=0;for(const para of vp)for(const m of para.matchAll(TOKRE)){const id=lk(m[0]);if(!id){nul++;continue}if(!cnt[id]){cnt[id]=0;uniq.push(id)}cnt[id]++}
+ const r={t,sig,n:nul+uniq.reduce((a,id)=>a+cnt[id],0),cnt,uniq};TKC.set(t.id,r);return r}
+function txStats(t){const k=txToks(t);let l=0,a=0,p=0,w=0;for(const id of k.uniq){const c=cls(id),x=k.cnt[id];if(c==='l')l+=x;else if(c==='a')a+=x;else if(c==='p')p+=x;else if(c==='w')w+=x}return{n:k.n,l,a,p,w}}
 const txCov=t=>{const s=txStats(t),r=s.l+s.a+s.p+s.w;return r?Math.round(s.l/r*100):0};let txSort='new';
 let catF='all',twK='l',diffF='all';
 const DCOL={Kolay:'#dcefe6',Orta:'#fbf1da',Zor:'#fbe3df'};
 function diffOf(t){const m=twMap(t),u=m.a.length+m.p.length,l=m.l.length;if(!u&&!l)return null;const cut=diffCuts();return{unk:u,known:l,lbl:u<=cut[0]?'Kolay':u<=cut[1]?'Orta':'Zor'}}
-function diffCuts(){const v=allTexts().map(x=>{const m=twMap(x);return m.a.length+m.p.length}).sort((a,b)=>a-b);if(!v.length)return[0,0];return[v[Math.floor((v.length-1)/3)],v[Math.floor((v.length-1)*2/3)]]}
+function diffCuts(){if(diffCuts.c)return diffCuts.c;queueMicrotask(()=>diffCuts.c=null);return diffCuts.c=diffCuts0()}
+function diffCuts0(){const v=allTexts().map(x=>{const m=twMap(x);return m.a.length+m.p.length}).sort((a,b)=>a-b);if(!v.length)return[0,0];return[v[Math.floor((v.length-1)/3)],v[Math.floor((v.length-1)*2/3)]]}
 const dchip=t=>{const d=diffOf(t);return d?`<span class="badge" style="background:${DCOL[d.lbl]};color:var(--ink)">${d.lbl} · ${d.unk} yeni kelime</span>`:''};
-const onlineStatus=()=>fetching?'Güncelleniyor…':(onlErr?'Güncellenemedi: '+onlMsg:(onlMsg||(S.lastFetch?'Güncellendi '+new Date(S.lastFetch).toTimeString().slice(0,5):'Henüz güncellenmedi'))+(S.lastFetch?' · '+new Date(S.lastFetch).toTimeString().slice(0,5):''))+(navigator.onLine?'':' · çevrimdışı');
-function vTexts(){const L=allTexts(),rd=S.read||{},have=CATS.filter(c=>L.some(t=>t.cat===c[0]));
- const V=L.filter(t=>(catF==='all'||t.cat===catF)&&(diffF==='all'||(diffOf(t)||{}).lbl===diffF)).sort((a,b)=>(rd[a.id]?1:0)-(rd[b.id]?1:0)||(txSort==='fit'?txCov(b)-txCov(a):0)||String(b.date||'').localeCompare(String(a.date||'')));
+const onlineStatus=()=>fetching?'Güncelleniyor…':(onlErr?'Güncellenemedi: '+onlMsg:(onlMsg||(S.lastFetch?'Güncellendi '+new Date(S.lastFetch).toTimeString().slice(0,5):'Henüz güncellenmedi'))+(S.lastFetch?' · '+new Date(S.lastFetch).toTimeString().slice(0,5):''))+(navigator.onLine||/çevrimdışı/.test(onlMsg||'')?'':' · çevrimdışı');
+function vTexts(){const L=allTexts(),rd=S.read||{},have=CATS.filter(c=>L.some(t=>t.cat===c[0])),M=new Map(),st=t=>{let x=M.get(t);if(!x){const s=txStats(t),r=s.l+s.a+s.p+s.w;x={s,k:r?Math.round(s.l/r*100):0,d:diffOf(t)};M.set(t,x)}return x};
+ const V=L.filter(t=>(catF==='all'||t.cat===catF)&&(diffF==='all'||(st(t).d||{}).lbl===diffF)).sort((a,b)=>(rd[a.id]?1:0)-(rd[b.id]?1:0)||(txSort==='fit'?st(b).k-st(a).k:0)||String(b.date||'').localeCompare(String(a.date||'')));
  app().innerHTML=`<h1>Metin Çalışması</h1>
- <div class="row" style="margin:-6px 0 12px"><span class="mute grow tiny">${onlineStatus()}</span><button class="badge" data-act="refresh" style="border:0">↻ Yenile</button><button class="badge" data-act="gocats" style="border:0;background:var(--blue-soft);color:var(--blue)">İlgi alanları</button></div>
+ <div class="row" style="margin:-6px 0 12px"><span class="mute grow tiny">${esc(onlineStatus())}</span><button class="badge" data-act="refresh" style="border:0">↻ Yenile</button><button class="badge" data-act="gocats" style="border:0;background:var(--blue-soft);color:var(--blue)">İlgi alanları</button></div>
  <div class="chs"><button class="ch ${catF==='all'?'on':''}" data-act="catf" data-c="all">Tümü</button>${have.map(c=>`<button class="ch ${catF===c[0]?'on':''}" data-act="catf" data-c="${c[0]}">${c[1]}</button>`).join('')}</div>
  <div class="chs">${[['new','Yeni önce'],['fit','En uygun']].map(o=>`<button class="ch ${txSort===o[0]?'on':''}" data-act="txsort" data-s="${o[0]}">${o[1]}</button>`).join('')}</div>
  <div class="chs">${['all','Kolay','Orta','Zor'].map(d=>`<button class="ch ${diffF===d?'on':''}" data-act="difff" data-d="${d}">${d==='all'?'Her zorluk':d}</button>`).join('')}</div>
- ${V.length?V.map(t=>{const s=txStats(t),k=txCov(t);return`<div class="card" data-act="opentx" data-id="${esc(t.id)}" style="cursor:pointer"><div class="row"><b class="grow">${esc(t.title)}</b>${rd[t.id]?'<span class="badge ok">okundu</span>':''}</div>
- <div class="mute tiny" style="margin:4px 0 8px">${esc(CL[t.cat]||t.topic||'')} · ${esc(t.date||'')} · ${s.n} kelime${t.online?' · çevrimiçi':''} · ${dchip(t)}</div>${bar(k)}<div class="mute tiny" style="margin-top:4px">Bildiğin kırmızı kelime oranı: %${k}</div></div>`}).join(''):'<div class="card mute">Bu kategoride henüz metin yok. İnternete bağlıyken ↻ Yenile\'ye dokun.</div>'}`}
+ ${V.length?V.map(t=>{const{s,k,d}=st(t);return`<div class="card" data-act="opentx" data-id="${esc(t.id)}" style="cursor:pointer"><div class="row"><b class="grow">${esc(t.title)}</b>${rd[t.id]?'<span class="badge ok">okundu</span>':''}</div>
+ <div class="mute tiny" style="margin:4px 0 8px">${esc(CL[t.cat]||t.topic||'')} · ${esc(t.date||'')} · ${s.n} kelime${t.online?' · çevrimiçi':''}${d?` · <span class="badge" style="background:${DCOL[d.lbl]};color:var(--ink)">${d.lbl} · ${d.unk} yeni kelime</span>`:''}</div>${bar(k)}<div class="mute tiny" style="margin-top:4px">Bildiğin kırmızı kelime oranı: %${k}</div></div>`}).join(''):'<div class="card mute">Bu kategoride henüz metin yok. İnternete bağlıyken ↻ Yenile\'ye dokun.</div>'}`}
 function vCats(){const cs=S.cats||DEFCATS;
- app().innerHTML=`<div class="hdr"><button class="back" data-nav="texts">‹</button></div><h1>İlgi alanların</h1><p class="mute" style="margin-top:-8px">Seçtiğin konularda yeni metinler internetten otomatik gelir. Okuduklarının yerine yenileri eklenir.</p>
+ app().innerHTML=`<div class="hdr"><button class="back" aria-label="Geri" data-nav="texts">‹</button></div><h1>İlgi alanların</h1><p class="mute" style="margin-top:-8px">Seçtiğin konularda yeni metinler internetten otomatik gelir. Okuduklarının yerine yenileri eklenir.</p>
  <div class="chs" style="flex-wrap:wrap;overflow:visible">${CATS.map(c=>`<button class="ch ${cs.includes(c[0])?'on':''}" data-act="tgcat" data-c="${c[0]}">${c[1]}</button>`).join('')}</div>
  <p class="mute tiny">Günlük hayat metinleri hazır gelir, internetten yenilenmez.</p><button class="btn primary" data-act="refresh" style="margin-top:12px">Şimdi güncelle</button>`}
-function twMap(t){const m={l:[],a:[],p:[]},seen={};for(const para of visParas(t))for(const x of para.matchAll(TOKRE)){const id=lk(x[0]);if(!id||seen[id])continue;seen[id]=1;const c=cls(id);if(c==='l')m.l.push(id);else if(c==='a')m.a.push(id);else m.p.push(id)}return m}
+function twMap(t){const m={l:[],a:[],p:[]};for(const id of txToks(t).uniq){const c=cls(id);if(c==='l')m.l.push(id);else if(c==='a')m.a.push(id);else m.p.push(id)}return m}
 const STOPW=new Set('the a an and or but of to in on at by for with is are was were be been being it its this that these those he she they we you his her their our your my me him them us as from not no so if than then there here has have had do does did will would can could also which who whom what when where how all more most some any into out up about over after before such only other just very own same too may might must shall should one two'.split(' '));
 function twAll(t){const ids=[],ext=[],seen={};visParas(t).forEach((para,pi)=>{for(const x of para.matchAll(TOKRE)){const tok=x[0],id=lk(tok);
   if(id){if(!seen[id]){seen[id]=1;ids.push(id)}continue}
@@ -506,17 +545,17 @@ function vTWords(){const t=getText(curText);if(!t)return go('texts');const A=twA
  const addB=id=>{const n=lstCnt(id);return`<button class="badge ${n?'ok':''}" data-act="twpick" data-id="${esc(id)}" style="border:0;padding:8px 11px;font-size:14px;white-space:nowrap">${n?'✓ '+n+' liste':'📚 Ekle'}</button>`};
  const row=id=>{const w=byId[id];return`<div class="it"><span class="n grow" data-act="detail" data-from="twords" data-id="${esc(id)}">${esc(w.word)} <span class="mute">${esc(w.ipa||'')}</span><div style="font-weight:700;color:var(--red)">${hasData(w)?esc(w.tr):''}</div><div style="margin-top:4px">${stB(id)}</div></span>${addB(id)}</div>`};
  const erow=(e,i)=>`<div class="it"><span class="n grow">${esc(e.tok.toLowerCase())}<div class="mute tiny">kırmızı listede yok · eklenince kart oluşturulur</div></span><button class="badge" data-act="twmk" data-i="${i}" style="border:0;padding:8px 11px;font-size:14px;white-space:nowrap">＋ Kart</button></div>`;
- app().innerHTML=`<div class="hdr"><button class="back" data-act="backtext">‹</button></div><h1>Metindeki kelimeler</h1><p class="mute" style="margin-top:-8px">“${esc(t.title)}” · metindeki sırayla</p>
+ app().innerHTML=`<div class="hdr"><button class="back" aria-label="Geri" data-act="backtext">‹</button></div><h1>Metindeki kelimeler</h1><p class="mute" style="margin-top:-8px">“${esc(t.title)}” · metindeki sırayla</p>
  <div class="chs" style="margin-bottom:12px">${chip('all','Tümü')}${chip('p','Yeni')}${chip('a','Çalışılan')}${chip('l','Öğrenilen')}</div>
  <div class="card list">${ids.length?ids.map(row).join(''):'<div class="mute">Bu grupta kelime yok.</div>'}</div>
  ${K==='all'&&A.ext.length?`<h2 style="margin-top:22px">Kırmızı listede olmayanlar · ${A.ext.length}</h2><p class="mute" style="margin-top:-6px">Özel isimler ve çok yaygın kelimeler (the, is, and…) gösterilmez.</p><div class="card list">${A.ext.map(erow).join('')}</div>`:''}`}
 function tokHtml(para,pi){let out='',last=0;for(const m of para.matchAll(TOKRE)){out+=esc(para.slice(last,m.index));out+=`<span class="tk ${cls(lk(m[0]))}" data-act="tk" data-t="${esc(m[0])}" data-p="${pi}" data-o="${m.index}">${esc(m[0])}</span>`;last=m.index+m[0].length}return out+esc(para.slice(last))}
 function vText(){const t=getText(curText);if(!t)return go('texts');const m=twMap(t);
- app().innerHTML=`<div class="hdr"><button class="back" data-nav="texts">‹</button><b class="grow" style="font-size:19px;line-height:1.25">${esc(t.title)}</b></div>
+ app().innerHTML=`<div class="hdr"><button class="back" aria-label="Geri" data-nav="texts">‹</button><b class="grow" style="font-size:19px;line-height:1.25">${esc(t.title)}</b></div>
  <div class="row" style="margin-bottom:10px"><span class="badge">${esc(CL[t.cat]||t.topic||'')}</span>${dchip(t)}<span class="grow"></span><button class="badge" data-act="txlisten" style="border:0">${window._spk?'⏹ Durdur':'🔊 Dinle'}</button><button class="badge mute" data-act="txrate" style="border:0">${{0.7:'Yavaş',0.9:'Normal',1.15:'Hızlı'}[S.settings.rate||.9]}</button><button class="badge" data-act="txtr" style="border:0">${txTr?'TR gizle':'TR göster'}</button></div>
  <div class="lg"><button class="lgb" style="background:var(--ok-soft)" data-act="twl" data-k="l">öğrendin · ${m.l.length}</button><button class="lgb" style="background:var(--red-soft)" data-act="twl" data-k="a">çalışıyorsun · ${m.a.length}</button><button class="lgb" style="background:var(--blue-soft)" data-act="twl" data-k="p">listede yeni · ${m.p.length}</button></div>
  ${(()=>{const d=diffOf(t);return d&&d.lbl==='Zor'?`<div class="card" style="background:var(--amber-soft)"><b>Bu metin senin için zor.</b><div class="mute" style="margin-top:4px">Bu metinde ${d.unk} kelime henüz senin için yeni. Önce “Kolay” bir metne geç ya da bilmediklerini listeye ekleyip sonra dön.</div></div>`:''})()}
- <div class="card tx">${visParas(t).map((p,i)=>`<p>${tokHtml(p,i)}</p>${txTr?`<p class="trp">${esc(trAt(t,i)||(S.ptr||{})[hash(p)]||(trFail[hash(p)]?'Çeviri alınamadı (internet gerekir)':'Çevriliyor…'))}</p>`:''}`).join('')}</div>
+ <div class="card tx">${visParas(t).map((p,i)=>`<p lang="en">${tokHtml(p,i)}</p>${txTr?`<p class="trp">${esc(trAt(t,i)||(S.ptr||{})[hash(p)]||(trFail[hash(p)]?'Çeviri alınamadı (internet gerekir)':'Çevriliyor…'))}</p>`:''}`).join('')}</div>
  ${t.online?`<div class="mute tiny" style="margin:-4px 0 12px">Kaynak: <a href="${esc(t.url||'#')}" target="_blank" rel="noopener" style="color:var(--blue)">${esc(t.src||'Wikipedia')}</a> · CC BY-SA. Türkçesi için “TR göster” (otomatik çeviri).</div>`:''}
  ${(()=>{const rem=(t.more||[]).length-((S.ext||{})[t.id]||0),canF=!!t.online&&/^w\d+$/.test(t.id)&&!(t.more||[]).length&&!((S.nomore||{})[t.id]);return rem>0||canF?`<button class="btn" data-act="txmore" style="margin-bottom:10px">＋ Metni uzat${rem>0?` <span class="mute">(${rem} bölüm daha)</span>`:''}</button>`:`<button class="btn ghost" disabled style="margin-bottom:10px">Metin sonuna gelindi</button>`})()}
  ${(()=>{const m=twMap(t),k=m.l.length+m.a.length+m.p.length;return k?`<button class="btn ghost" data-act="twl" data-k="all" style="margin-bottom:10px">📋 Metindeki kelimeleri listele (${k})</button>`:''})()}
@@ -542,6 +581,8 @@ async function doIpa(tok){const k=tok.toLowerCase(),el=()=>(sheetSt&&sheetSt.tok
 function clrSpk(){document.querySelectorAll('.tk.rd,.tk.rw').forEach(e=>e.classList.remove('rd','rw'))}
 function stopSpeak(){window._spk=0;try{speechSynthesis.cancel()}catch(e){}clrSpk()}
 function closeSheet(){sheetSt=null;const e=$('#sheet');if(e)e.innerHTML=''}
+/* çok uzun paragrafı cümle sınırından ~700 karakterlik parçalara böler (dev tek paragraf yerleşimi dondurmasın) */
+function splitPara(p){if(p.length<=900)return[p];const out=[];let cur='';for(const x of p.split(/(?<=[.!?]["”’)]?)\s+/)){if(cur&&cur.length+x.length>700){out.push(cur);cur=x}else cur=cur?cur+' '+x:x}if(cur)out.push(cur);return out.flatMap(c=>c.length<=2000?[c]:c.match(/[\s\S]{1,1500}(?:\s|$)|[\s\S]{1,1500}/g).map(y=>y.trim()).filter(Boolean))}
 function addTexts(raw){let o=JSON.parse(raw);if(!Array.isArray(o))o=[o];const ok=[];
  for(const t of o){if(!t||typeof t.id!=='string'||typeof t.title!=='string'||!Array.isArray(t.paragraphs)||!t.paragraphs.length||t.paragraphs.some(p=>typeof p!=='string'))throw 0;
   const g={};if(t.gloss&&typeof t.gloss==='object')for(const k in t.gloss)if(typeof t.gloss[k]==='string')g[k.toLowerCase()]=t.gloss[k];
@@ -606,7 +647,7 @@ async function doTr(tok){const key=tok.toLowerCase().replace(/’/g,"'");S.dict=
  try{const tx=await mt(key);
   const ks=Object.keys(S.dict);if(ks.length>400)delete S.dict[ks[0]];S.dict[key]=tx.toLowerCase();save();if(el())el().textContent=S.dict[key]}catch(e){if(el())el().textContent='Anlam bulunamadı (internet gerekir)'}}
 /* ===== events ===== */
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&session&&session.m==='type'&&view==='study'){const b=document.querySelector('[data-act=tsubmit],[data-act=next]');b&&b.click()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.keyCode===13)&&!e.isComposing&&!e.repeat&&session&&session.m==='type'&&view==='study'){e.preventDefault();const b=document.querySelector('[data-act=tsubmit],[data-act=next]');b&&b.click()}});
 document.addEventListener('click',e=>{const q0=e.target.closest('button,[data-act],[data-nav]');if(q0&&!/^(pick|ans|tsubmit|tskip|mR)$/.test(q0.dataset.act||''))sfx('tap');const nb=e.target.closest('[data-nav]');if(nb){session=null;closeSheet();return go(nb.dataset.nav)}
  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,s=session;
  switch(a){
@@ -617,18 +658,18 @@ document.addEventListener('click',e=>{const q0=e.target.closest('button,[data-ac
  case'thint':{if(s.answered)return;const a0=accepts(byId[s.cur])[0];s.hint=Math.min(a0.length,(s.hint||0)+1);s.typed=a0.slice(0,s.hint);sfx('tap');return render()}
  case'tsubmit':case'tskip':{if(s.answered)return;const v=a==='tskip'?'':($('#ti').value.trim().toLowerCase().replace(/\s+/g,' '));if(a==='tsubmit'&&!v)return toast('Bir şey yaz');
   const acc=accepts(byId[s.cur]),ex=!!v&&acc.includes(v),near=!ex&&!!v&&acc.some(x=>x.length>=4&&lev(x,v)===1),maxh=Math.ceil(acc[0].length/2),ok=(ex||near)&&(s.hint||0)<maxh;s.near=near&&ok;s.typed=v;s.answered=true;s.picked=null;sfx(ok?'ok':'bad');grade(s.cur,ok,false);ok?s.res.ok++:s.res.bad++;s.lastOk=ok;return render()}
- case'txlisten':{if(!('speechSynthesis' in window))return toast('Sesli okuma desteklenmiyor');if(window._spk){stopSpeak();return render()}const T1=getText(curText);if(!T1)return;
+ case'txlisten':{if(!ttsOk())return toast('Sesli okuma desteklenmiyor');if(window._spk){stopSpeak();return render()}const T1=getText(curText);if(!T1)return;
   const sents=[];visParas(T1).forEach((para,pi)=>{const re=/[^.!?]+[.!?]*["\u201d]?\s*/g;let m;while((m=re.exec(para))){const s0=m.index+(m[0].length-m[0].trimStart().length),tx=m[0].trim();if(tx)sents.push({pi,s0,tx})}});
-  window._spk=1;let k=0;const nx=()=>{clrSpk();if(!window._spk||k>=sents.length){window._spk=0;if(view==='text')render();return}const sn=sents[k++],u=new SpeechSynthesisUtterance(sn.tx);u.lang='en-GB';u.rate=S.settings.rate||.9;
+  const tok=window._spk=(window._spkN=(window._spkN||0)+1);let k=0;const nx=()=>{if(window._spk!==tok)return;clrSpk();if(k>=sents.length){window._spk=0;if(view==='text')render();return}const sn=sents[k++],rt=S.settings.rate||.9,u=mkU(sn.tx,rt);let fin=false,wd=0;const step=()=>{if(fin)return;fin=true;clearTimeout(wd);nx()};wd=setTimeout(()=>{if(fin||window._spk!==tok)return;try{speechSynthesis.cancel()}catch(e){}step()},Math.max(4000,sn.tx.length*110/rt)+3000);
    u.onstart=()=>{document.querySelectorAll(`.tk[data-p="${sn.pi}"]`).forEach(e=>{const o=+e.dataset.o;if(o>=sn.s0&&o<sn.s0+sn.tx.length)e.classList.add('rd')})};
    u.onboundary=e=>{if(e.name&&e.name!=='word')return;const at=sn.s0+e.charIndex;document.querySelectorAll('.tk.rw').forEach(x=>x.classList.remove('rw'));let best=null;document.querySelectorAll(`.tk[data-p="${sn.pi}"]`).forEach(x=>{const o=+x.dataset.o;if(o<=at&&o>=sn.s0)best=x});if(best)best.classList.add('rw')};
-   u.onend=nx;u.onerror=nx;speechSynthesis.speak(u)};speechSynthesis.cancel();nx();return render()}
+   u.onend=step;u.onerror=step;try{speechSynthesis.speak(u)}catch(e){step()}};try{speechSynthesis.cancel()}catch(e){}ttsWait(nx);return render()}
  case'start':return startSession(el.dataset.m);
  case'sortgo':return sortStart();
  case'sortoff':S.sortOff=1;save();return render();
- case'sortk':return sortAct('k');
- case'sortu':return sortAct('u');
- case'sorts':return sortAct('s');
+ case'sortk':return sortTap('k');
+ case'sortu':return sortTap('u');
+ case'sorts':return sortTap('s');
  case'sortundo':return sortUndo();
  case'sortend':sortSt=null;ensureActive();return go('home');
  case'sortshow':{if(el.dataset.drag){delete el.dataset.drag;return}sortSt.show=!sortSt.show;return render()}
@@ -638,7 +679,7 @@ document.addEventListener('click',e=>{const q0=e.target.closest('button,[data-ac
  case'sharecopy':{const i=$('#shurl');i.select();let ok=false;try{navigator.clipboard.writeText(i.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(x){}}return toast(ok?'Link kopyalandı':'Linki elle kopyala')}
  case'sharenative':{try{navigator.share({title:'Kelime listesi',url:$('#shurl').value})}catch(e){}return}
  case'shareadd':{const d=inShare;if(!d)return go('home');S.cw=S.cw||{};for(const id in d.c){if(!byId[id])S.cw[id]=Object.assign({id,tip:'',custom:1},d.c[id]);else if(!hasData(byId[id]))S.cw[id]=Object.assign({id,fill:1},d.c[id])}reloadCustom();
-  const L={id:'l'+Date.now().toString(36),name:d.n,ids:d.w.filter(id=>byId[id])};lists().push(L);save();inShare=null;sfx('ok');toast('Liste eklendi');curList=L.id;return go('lst')}
+  const ids=d.w.filter(id=>byId[id]),dup=lists().find(l=>l.name===d.n&&l.ids.length===ids.length&&ids.every(id=>l.ids.includes(id)));if(dup){save();inShare=null;toast('Bu liste zaten ekli');curList=dup.id;return go('lst')}const L={id:'l'+Date.now().toString(36),name:d.n,ids};lists().push(L);save();inShare=null;sfx('ok');toast('Liste eklendi');curList=L.id;return go('lst')}
  case'sharenone':inShare=null;return go('home');
  case'goreport':return go('report');
  case'print':return window.print();
@@ -647,11 +688,11 @@ document.addEventListener('click',e=>{const q0=e.target.closest('button,[data-ac
  case'flip':if(e.target.closest('[data-act=speak]'))return;s.flip=!s.flip;return render();
  case'speak':return speak(el.dataset.w||byId[s.cur].word);
  case'speakd':return speak(byId[detailId].word);
- case'ans':{const ok=el.dataset.v==='1';sfx(ok?'ok':'bad');grade(s.cur,ok,s.hardMode);ok?s.res.ok++:s.res.bad++;s.queue.shift();if(!ok&&!s.hardMode&&s.m!=='review')s.queue.push(s.cur);s.flip=false;return render()}
- case'learnnow':{sfx('ok');learn(s.cur);s.res.ok++;s.queue.shift();s.flip=false;toast('Öğrenildi ✓');return render()}
+ case'ans':{if(Date.now()-(s._t||0)<350)return;s._t=Date.now();const ok=el.dataset.v==='1';sfx(ok?'ok':'bad');grade(s.cur,ok,s.hardMode);ok?s.res.ok++:s.res.bad++;s.queue.shift();if(!ok&&!s.hardMode&&s.m!=='review')s.queue.push(s.cur);s.flip=false;return render()}
+ case'learnnow':{if(Date.now()-(s._t||0)<350)return;s._t=Date.now();sfx('ok');learn(s.cur);s.res.ok++;s.queue.shift();s.flip=false;toast('Öğrenildi ✓');return render()}
  case'togglehard':{toggleIn('main',s.cur);return render()}
  case'pick':{if(s.answered)return;const ok=el.dataset.id===s.cur;sfx(ok?'ok':'bad');s.picked=el.dataset.id;s.answered=true;grade(s.cur,ok,false);ok?s.res.ok++:s.res.bad++;s.lastOk=ok;return render()}
- case'next':{s.hint=0;s.near=false;s.queue.shift();if(!s.lastOk&&P(s.cur).status==='active')s.queue.push(s.cur);s.opts=null;s.answered=false;s.typed='';s.flip=false;return render()}
+ case'next':{if(!s.answered)return;s.hint=0;s.near=false;s.queue.shift();if(!s.lastOk&&P(s.cur).status==='active')s.queue.push(s.cur);s.opts=null;s.answered=false;s.typed='';s.flip=false;return render()}
  case'mL':{const pr=s.pairs;if(pr.done[el.dataset.id])return;pr.sel={side:'L',id:el.dataset.id};pr.shake=null;return render()}
  case'mR':{const pr=s.pairs;if(pr.done[el.dataset.id])return;if(!pr.sel){toast('Önce soldan bir kelime seç');return}
   const id=pr.sel.id;if(id===el.dataset.id){sfx('ok');pr.done[id]=1;pr.sel=null;pr.shake=null;if(!pr.miss[id]){grade(id,true,false);s.res.ok++}
@@ -676,7 +717,7 @@ document.addEventListener('click',e=>{const q0=e.target.closest('button,[data-ac
   (async()=>{try{const id=await mkCustom(q.tok,cs);closeSheet();sfx('ok');openPicker(id)}catch(e){toast('Kart oluşturulamadı (internet gerekir)')}})();return}
  case'shlearn':{const id=lk(sheetSt.tok);if(P(id).status!=='learned')learn(id);save();paintSheet();render();return}
  case'addplain':{const ti=($('#ptt').value||'').trim(),tx=($('#ptx').value||'').replace(/\r/g,'').trim();if(!ti)return toast('Başlık yaz');if(tx.split(/\s+/).length<8)return toast('Metin çok kısa (en az 8 kelime)');
-  const paras=tx.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean);const T0={id:'u'+Date.now().toString(36),title:ti.slice(0,120),topic:'',cat:CL[$('#ptc').value]?$('#ptc').value:'gunluk',date:today(),paragraphs:paras,more:[],tr:[],gloss:{},custom:1};
+  const paras=tx.split(/\n\s*\n/).map(x=>x.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean).flatMap(splitPara);const T0={id:'u'+Date.now().toString(36),title:ti.slice(0,120),topic:'',cat:CL[$('#ptc').value]?$('#ptc').value:'gunluk',date:today(),paragraphs:paras,more:[],tr:[],gloss:{},custom:1};
   S.custom=(S.custom||[]).concat(T0);save();sfx('ok');toast('Metin eklendi');curText=T0.id;txTr=false;return go('text')}
  case'addtx':{try{const n=addTexts($('#txj').value);toast(n+' metin eklendi');return render()}catch(x){return toast('Geçersiz metin JSON')}}
  case'deltx':{if(!window._dt){window._dt=1;el.textContent='Emin misin?';setTimeout(()=>{window._dt=0;if(el.isConnected)el.textContent='Eklenenleri sil'},4000);return}window._dt=0;S.custom=[];save();toast('Silindi');return render()}
@@ -721,7 +762,7 @@ document.addEventListener('click',e=>{const q0=e.target.closest('button,[data-ac
  case'import':return $('#file').click();
  case'reset':{if(!window._rs){window._rs=1;el.textContent='Emin misin? Tekrar dokun';setTimeout(()=>{window._rs=0;if(el.isConnected)el.textContent='Sıfırla'},4000);return}window._rs=0;S=StorageService.reset();reloadCustom();ensureActive();toast('Sıfırlandı');return go('home')}
  case'copybk':{const ta=$('#bk');ta.value=JSON.stringify({app:'kelime-kartlari',exportedAt:new Date().toISOString(),state:S});ta.select();let ok=false;try{navigator.clipboard.writeText(ta.value).then(()=>toast('Panoya kopyalandı'),()=>toast('Metni seçip elle kopyala'));ok=true}catch(x){}if(!ok)toast('Metni seçip elle kopyala');return}
- case'loadbk':{try{const o=JSON.parse($('#bk').value);const st=o.state||o;if(!st||st.v!==1||typeof st.progress!=='object')throw 0;S=st;reloadCustom();S.settings=S.settings||{activeSize:10};S.stats=S.stats||{last:'',streak:0,today:{d:'',n:0}};save();ensureActive();toast('Yedek yüklendi');return go('home')}catch(x){return toast('Geçersiz yedek metni')}}
+ case'loadbk':{try{const o=JSON.parse($('#bk').value);const st=o.state||o;if(!st||st.v!==1||!st.progress||typeof st.progress!=='object'||Array.isArray(st.progress))throw 0;S=sanitizeState(st);reloadCustom();save();ensureActive();toast('Yedek yüklendi');return go('home')}catch(x){return toast('Geçersiz yedek metni')}}
  }});
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){(()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(reg=>{reg.update().catch(()=>{});reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(nw)nw.addEventListener('statechange',()=>{if(nw.state==='activated'&&had)showUpd()})})}).catch(()=>{})})()}
 reloadCustom();if(curP()){ensureActive();setTimeout(()=>refreshOnline(false),1500);setTimeout(fillPending,4000)}else view='welcome';checkShare();
