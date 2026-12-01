@@ -9,8 +9,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--red-t:#a94937;--ok-t:#2a7260;--amber-t:#8a6414;--blue-t:#4a5bb0;--on-red:#fff;--bg:#f7f4ee;--card:#fcfbf7;--ink:#24221e;--mute:#5f5d57;--line:#e6e0d5;--red:#e07a68;--red-soft:#fcebe6;--ok:#4f9b86;--ok-soft:#e2f1ec;--bad:#cf6457;--bad-soft:#fbe5e1;--blue:#6f80d0;--blue-soft:#e8ebfa;--amber:#c99530;--amber-soft:#fbf1da;--shadow:0 1px 2px rgba(40,30,20,.05),0 8px 24px rgba(40,30,20,.07)}
-@media (prefers-color-scheme:dark){:root{--red-t:#ee8e7c;--ok-t:#6fc0a8;--amber-t:#e3b455;--blue-t:#93a3f0;--on-red:#1a1b20;--bg:#181a1f;--card:#21242c;--ink:#e8e6e1;--mute:#a1a4ad;--line:#2f333c;--red:#ee8e7c;--red-soft:#39282a;--ok:#6fc0a8;--ok-soft:#1d3530;--bad:#ef8174;--bad-soft:#3a2522;--blue:#93a3f0;--blue-soft:#262a45;--amber:#e3b455;--amber-soft:#3b3220;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35)}}
+:root{--red-t:#a94937;--ok-t:#2a7260;--amber-t:#8a6414;--blue-t:#4a5bb0;--on-red:#fff;--bg:#ece8df;--card:#f8f6f0;--ink:#24221e;--mute:#5a5852;--line:#ddd6c9;--red:#e07a68;--red-soft:#fcebe6;--ok:#4f9b86;--ok-soft:#e2f1ec;--bad:#cf6457;--bad-soft:#fbe5e1;--blue:#6f80d0;--blue-soft:#e8ebfa;--amber:#c99530;--amber-soft:#fbf1da;--shadow:0 1px 2px rgba(60,45,25,.06),0 10px 28px rgba(60,45,25,.09);--glass:rgba(252,250,245,.68);--edge:rgba(255,255,255,.72);--glow:inset 0 1px 0 rgba(255,255,255,.8);--dip:inset 0 1px 2px rgba(60,45,25,.16),inset 0 -1px 0 rgba(255,255,255,.55);--bgfx:radial-gradient(900px 520px at 0% 0%,rgba(224,122,104,.11),transparent 70%),radial-gradient(800px 600px at 100% 8%,rgba(111,128,208,.10),transparent 70%),radial-gradient(900px 700px at 50% 108%,rgba(79,155,134,.09),transparent 70%)}
+@media (prefers-color-scheme:dark){:root{--red-t:#ee8e7c;--ok-t:#6fc0a8;--amber-t:#e3b455;--blue-t:#93a3f0;--on-red:#1a1b20;--bg:#13161c;--card:#1e222b;--ink:#e8e6e1;--mute:#a1a4ad;--line:#2c3039;--red:#ee8e7c;--red-soft:#39282a;--ok:#6fc0a8;--ok-soft:#1d3530;--bad:#ef8174;--bad-soft:#3a2522;--blue:#93a3f0;--blue-soft:#262a45;--amber:#e3b455;--amber-soft:#3b3220;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.38);--glass:rgba(30,34,43,.66);--edge:rgba(255,255,255,.07);--glow:inset 0 1px 0 rgba(255,255,255,.06);--dip:inset 0 1px 3px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.04);--bgfx:radial-gradient(900px 520px at 0% 0%,rgba(238,142,124,.07),transparent 70%),radial-gradient(800px 600px at 100% 8%,rgba(147,163,240,.07),transparent 70%),radial-gradient(900px 700px at 50% 108%,rgba(111,192,168,.05),transparent 70%)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.5 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #root{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
@@ -97,6 +97,19 @@ body.has-player main{padding-bottom:180px}
 .sbg{position:fixed;inset:0;background:rgba(20,15,10,.4);z-index:20}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:560px;margin:0 auto;background:var(--card);border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.25);max-height:80vh;overflow:auto}
 .sheet .ctx{background:var(--bg);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:10px}
+/* ===== Şeffaf Kabartmalı (Frosted Tactile) yüzeyler ===== */
+html,body{background:var(--bgfx),var(--bg);background-attachment:fixed}
+.card,.tile,.sheet,nav,#player .pb{background:var(--card);border:1px solid var(--edge);box-shadow:var(--glow),var(--shadow)}
+.sheet{box-shadow:var(--glow),0 -8px 32px rgba(0,0,0,.18)}
+#player .pb{color:var(--ink)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .card,.tile,.sheet,nav,#player .pb{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15)}}
+.bar{box-shadow:var(--dip)}
+nav button.on .pill{box-shadow:var(--dip)}
+.ch.on{box-shadow:inset 0 1px 2px rgba(0,0,0,.24)}
+.btn:active,.tbtn:active,.ch:active,#player button:active{transform:translateY(1px);box-shadow:var(--dip)}
+.tile:active{box-shadow:var(--glow),var(--dip)}
+@media print{.card,.tile,.sheet,nav,#player .pb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}html,body{background:none!important}}
 </style>
 </head>
 <body>
@@ -494,7 +507,7 @@ function vSettings(){app().innerHTML=`<h1>Ayarlar</h1>
  <textarea id="txj" aria-label="Metin JSON" rows="3" placeholder="[ {&quot;id&quot;:&quot;...&quot;, &quot;title&quot;:&quot;...&quot;, &quot;paragraphs&quot;:[...]} ]" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:12px monospace;margin-bottom:10px"></textarea>
  <div class="grid2"><button class="btn" data-act="addtx">Metinleri ekle</button><button class="btn ghost" data-act="deltx">Eklenenleri sil</button></div></details>
  <div class="card"><b>İlerlemeyi sıfırla</b><div class="mute tiny" style="margin:4px 0 10px">Tüm ilerleme silinir.</div><button class="btn bad" data-act="reset">Sıfırla</button></div>
- <div class="mute tiny center">Sürüm 2.6 · ${WORDS.length} kırmızı kelime · ${WORDS.filter(hasData).length} hazır</div>`;
+ <div class="mute tiny center">Sürüm 2.7 · ${WORDS.length} kırmızı kelime · ${WORDS.filter(hasData).length} hazır</div>`;
  $('#snd').onchange=e=>{S.settings.sound=e.target.value==='1';save();sfx('ok')};
  $('#gl').onchange=e=>{S.settings.goal=+e.target.value;save();toast('Kaydedildi')};
  $('#smp').onchange=e=>{S.settings.simple=e.target.value==='1';save();applyFs();toast('Kaydedildi')};
